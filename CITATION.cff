@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use these verification artifacts or cite these bounds, please cite this work using the metadata below."
-title: "Improved Upper Bounds on the Three- and Four-Dimensional Real Grothendieck Constants and Two-Qubit Werner Bell Locality via Non-Crystallographic Coxeter Reduction over Q(sqrt(5))"
-version: "1.0.1"
+title: "Upper Bounds on Four- and Three-Dimensional Real Grothendieck Constants via Coxeter Symmetry and Common-Rotation Averaging"
+version: "1.1.0"
 date-released: "2026-11-28"
 license: MIT
 authors:
@@ -17,6 +17,7 @@ keywords:
   - Coxeter groups
   - 600-cell
   - icosahedral symmetry
+  - common-rotation averaging
   - linear programming
   - Lean 4
   - formal verification

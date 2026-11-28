@@ -1,20 +1,24 @@
-"""Master Standalone Zero-Float Verification Suite for Grothendieck-Coxeter Bounds.
+"""Master Standalone Zero-Float Verification Suite for Grothendieck-Coxeter Bounds (v1.1.0).
 
 Verifies from first principles with ZERO floating-point arithmetic in the algebraic proof path
 (enforced syntactically via Python AST inspection):
-  [Gate 0] Syntactic Python AST Zero-Float Audit on QSqrt5, verify_kg3_pure_exact, verify_kg4_pure_exact.
+  [Gate 0] Syntactic Python AST Zero-Float Audit on QSqrt5, int_floor_root, qsqrt5_rat_ceil,
+           certify_unit_norm_rotation_exact, verify_kg3_pure_exact, and verify_kg4_pure_exact.
   [Gate 1] 100-Digit Outward-Rounded `mpmath.iv` Enclosure of Sonine-Gegenbauer-Bessel Bounds
-           K_G^{SG}(d) (d = 3..8) & Exact Jacobi-Anger Coincidence K_G^{SG}(4) == pi/2.
-  [Gate 2] Pure-Integer / Q(sqrt(5))^3 Certification of the 3D Grothendieck Upper Bound:
-             K_G(3) <= 2903444863 / 2000000000 = 1.4517224315  (< 1.4532938656 < 1.4546 < 1.4546336567..., IQOQI OQP N11)
-             v_c^proj(Werner) >= 2000000000 / 2903444863 = 0.6888369142  (> 0.6880920808 > 0.6875 > 0.6874583132...)
-           via H_3 = I_h (order 120, freq = 10, gamma = -22/100) orbit reduction & degree-1 triangulation.
-  [Gate 3] Pure-Integer / Q(sqrt(5))^4 Certification of the 4D Grothendieck Upper Bound:
-             K_G(4) <= 1539152001 / 1000000000 = 1.5391520010  (< 1.54 < 1.5544428108 < 25/16 < pi/2)
-             v_c^proj(S^3) >= 1000000000 / 1539152001 = 0.6497084104  (> 0.6433173308 > 2/pi)
-           shattering 1.540 and Krivine's 1979 quaternion barrier by > 2.01% via H_4 (600-cell, freq = 4)!
+           K_G^{SG}(d) (d = 3, 4) & Exact Jacobi-Anger Identity K_G^{SG}(4) == pi/2.
+  [Gate 2] Pure-Exact Q(sqrt(5))^3 Certification of 3D Grothendieck Upper Bounds (H_3, freq = 10):
+             - Plain star-shrinking bound: K_G(3) <= 2903444863 / 2000000000 = 1.4517224315
+             - Unit-norm transfer + S^2 common-rotation averaging bound: K_G(3) <= 1.449093979
+               and v_c^proj(Werner) >= 1 / K_G(3) (openquantumproblems.com N11).
+  [Gate 3] Pure-Exact Q(sqrt(5))^4 Certification of 4D Grothendieck Upper Bounds (H_4, freq = 4):
+             - Plain star-shrinking bound: K_G(4) <= 1539152001 / 1000000000 = 1.5391520010
+             - Unit-norm transfer + S^3 common-rotation averaging bound: K_G(4) <= 1.533454520
+               with elementary rational bridge < 1.54 < 25/16 < pi/2.
+  [Gate 4] Archive v1 Table-2 Certificates (`archive_v1/`, H_3 freq = 9 & H_4 freq = 3):
+             Full exact plain star-shrinking and common-rotation averaging certification.
 """
 from __future__ import annotations
+import argparse
 import ast
 import base64
 import inspect
@@ -123,8 +127,156 @@ def _unz(s: str) -> bytes:
     return zlib.decompress(base64.b64decode(s.encode("ascii")))
 
 
-def verify_kg3_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
-    """100% ZERO-FLOAT exact algebraic verification of the H_3 world-record certificate for K_G(3)."""
+def int_floor_root(n: int) -> int:
+    """Pure-integer floor square root: returns s >= 0 with s*s <= n < (s+1)*(s+1)."""
+    assert isinstance(n, int) and n >= 0
+    if n == 0:
+        return 0
+    x = 1 << ((n.bit_length() + 1) >> 1)
+    while True:
+        y = (x + n // x) >> 1
+        if y >= x:
+            assert x * x <= n < (x + 1) * (x + 1)
+            return x
+        x = y
+
+
+def qsqrt5_rat_ceil(x: QSqrt5, den: int = 1000000000) -> Fraction:
+    """Pure-integer exact minimal rational ceiling k/den >= x in Q(sqrt(5))."""
+    assert isinstance(den, int) and den > 0
+    a_scaled = x.a * den
+    b_scaled = x.b * den
+    a_fl = a_scaled.numerator // a_scaled.denominator
+    if b_scaled == 0:
+        k0 = a_fl
+    else:
+        bn = abs(b_scaled.numerator)
+        bd = b_scaled.denominator
+        s_fl = int_floor_root(5 * bn * bn) // bd
+        k0 = a_fl + (s_fl if b_scaled > 0 else -(s_fl + 1))
+    while QSqrt5(Fraction(k0, den), 0) < x:
+        k0 += 1
+    while x <= QSqrt5(Fraction(k0 - 1, den), 0):
+        k0 -= 1
+    res = Fraction(k0, den)
+    assert x <= res and QSqrt5(Fraction(k0 - 1, den), 0) < x
+    return res
+
+
+def certify_unit_norm_rotation_exact(
+    dim: int,
+    norms_sq: List[QSqrt5],
+    eta_sq: QSqrt5,
+    K_fin: QSqrt5,
+    a_rot: Fraction | None = None,
+) -> Dict[str, object]:
+    """Pure-exact Q(sqrt(5)) / Fraction certification of:
+      (A) Unit-norm transfer from exact Q(sqrt(5))^d vectors q_1..q_m to P_unit = conv{+- q_i / ||q_i||_2}:
+            w_unit    = L_min_sq / K_fin
+            h_unit_sq = eta_sq / L_max_sq
+      (B) Common-rotation averaging on S^{d-1} (d in {3, 4}):
+            h0 in Q, 0 < h0 < 1, h0^2 <= h_unit_sq
+            b = (1 + h0)/2, delta = (1 - h0)/2
+            d=3: alpha_lb = (1 + h0)/2,       r = h0 + h0^3 (1 - h0) / 4
+            d=4: alpha_lb = (2 + 3*h0)/5,     r = h0 + h0^4 (1 - h0) / 5
+            S in Q, S > 0, S^2 >= 1 - 2*a*h0 + a^2
+            lam = b * alpha_lb + a * r - a * b - S * delta > 0
+            K_G_rot = K_fin / (L_min_sq * lam).
+    """
+    assert dim in (3, 4), f"Unsupported dimension for rotation certification: {dim}"
+    assert len(norms_sq) > 0
+    assert eta_sq.is_pos() and K_fin.is_pos()
+
+    L_min_sq = norms_sq[0]
+    L_max_sq = norms_sq[0]
+    for ns in norms_sq[1:]:
+        if ns < L_min_sq:
+            L_min_sq = ns
+        if L_max_sq < ns:
+            L_max_sq = ns
+    assert L_min_sq.is_pos() and L_max_sq.is_pos() and L_min_sq <= L_max_sq
+
+    w_unit = L_min_sq / K_fin
+    h_unit_sq = eta_sq / L_max_sq
+    assert w_unit.is_pos()
+    assert h_unit_sq.is_pos() and h_unit_sq < ONE
+
+    SCALE = 1000000000000
+    lo, hi = 0, SCALE
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if QSqrt5(Fraction(mid * mid, SCALE * SCALE), 0) <= h_unit_sq:
+            lo = mid
+        else:
+            hi = mid - 1
+    h0 = Fraction(lo, SCALE)
+    assert Fraction(0, 1) < h0 < Fraction(1, 1)
+    assert QSqrt5(h0 * h0, 0) <= h_unit_sq
+
+    b = (Fraction(1, 1) + h0) / 2
+    delta = (Fraction(1, 1) - h0) / 2
+    if dim == 3:
+        alpha_lb = (Fraction(1, 1) + h0) / 2
+        r = h0 + (h0 ** 3) * (Fraction(1, 1) - h0) / 4
+    else:
+        alpha_lb = (Fraction(2, 1) + 3 * h0) / 5
+        r = h0 + (h0 ** 4) * (Fraction(1, 1) - h0) / 5
+
+    def eval_a(a_cand: Fraction) -> Tuple[Fraction, Fraction]:
+        rad = Fraction(1, 1) - 2 * a_cand * h0 + a_cand * a_cand
+        assert rad > 0
+        ceil_val = (rad.numerator * SCALE * SCALE + rad.denominator - 1) // rad.denominator
+        r0 = int_floor_root(ceil_val)
+        num_S = r0 if r0 * r0 == ceil_val else r0 + 1
+        S_cand = Fraction(num_S, SCALE)
+        assert S_cand > 0 and S_cand * S_cand >= rad
+        lam_cand = b * alpha_lb + a_cand * r - a_cand * b - S_cand * delta
+        return S_cand, lam_cand
+
+    if a_rot is not None:
+        a = a_rot
+        S, lam = eval_a(a)
+    else:
+        best_a = Fraction(900, 1000)
+        best_S, best_lam = eval_a(best_a)
+        for ai in range(800, 999):
+            a_cand = Fraction(ai, 1000)
+            S_cand, lam_cand = eval_a(a_cand)
+            if lam_cand > best_lam:
+                best_a, best_S, best_lam = a_cand, S_cand, lam_cand
+        a, S, lam = best_a, best_S, best_lam
+
+    assert Fraction(0, 1) < a < Fraction(1, 1)
+    assert S > 0 and S * S >= Fraction(1, 1) - 2 * a * h0 + a * a
+    assert lam > 0
+
+    kg_rot_exact = K_fin / (L_min_sq * lam)
+    rot_ub = qsqrt5_rat_ceil(kg_rot_exact, 1000000000)
+    assert kg_rot_exact <= rot_ub
+
+    return {
+        "L_min_sq": L_min_sq,
+        "L_max_sq": L_max_sq,
+        "w_unit": w_unit,
+        "h_unit_sq": h_unit_sq,
+        "h0": h0,
+        "a": a,
+        "b": b,
+        "delta": delta,
+        "alpha_lb": alpha_lb,
+        "r": r,
+        "S": S,
+        "lam": lam,
+        "kg_rot_exact": kg_rot_exact,
+        "rot_ub": rot_ub,
+    }
+
+
+def verify_kg3_pure_exact(cert_path: str, a_rot: Fraction | None = None) -> Dict[str, object]:
+    """ZERO-FLOAT exact algebraic verification of an H_3 certificate for K_G(3)
+    (plain star-shrinking plus exact unit-norm transfer and S^2 common-rotation averaging).
+    Supports both v1 (`archive_v1/`, freq = 9) and v2 (freq = 10) certificate schemas.
+    """
     with open(cert_path, "r", encoding="utf-8") as f:
         cert = json.load(f)
 
@@ -149,7 +301,8 @@ def verify_kg3_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
          QSqrt5(Fraction(q[2][0]), Fraction(q[2][1])))
         for q in raw_axes
     ]
-    assert all(dot3(q, q).is_pos() for q in exact_axes), "Zero-norm 3D axis found!"
+    norms_sq = [dot3(q, q) for q in exact_axes]
+    assert all(ns.is_pos() for ns in norms_sq), "Zero-norm 3D axis found!"
 
     # [Step 1] Generate all 120 exact orthogonal matrices of H_3 = I_h over Q(sqrt(5))
     def mmul3(A, B):
@@ -319,17 +472,46 @@ def verify_kg3_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
                 cmax = diff_abs[o]
         eps_1inf = eps_1inf + cmax
 
-    K0_exact = eps_1inf + sum_w_rat
-    kg3_exact = K0_exact / eta_sq
-    assert kg3_exact.a == Fraction(cert["kg3_exact_qsqrt5"][0]) and kg3_exact.b == Fraction(cert["kg3_exact_qsqrt5"][1])
-    assert kg3_exact <= target_ub, "Exact Q(sqrt(5)) K_G(3) bound check failed!"
-    assert target_ub < Fraction(454154333, 312500000), "Did not strictly beat prior V1 M2 record 1.4532938656!"
-    assert target_ub < Fraction(14546, 10000), "Did not beat Designolle et al. 2023 (1.4546 < 1.4546336567...)!"
-    return kg3_exact, target_ub
+    K_fin = eps_1inf + sum_w_rat
+    kg3_plain_exact = K_fin / eta_sq
+
+    if "eta_sq_qsqrt5" in cert:
+        assert eta_sq.a == Fraction(cert["eta_sq_qsqrt5"][0]) and eta_sq.b == Fraction(cert["eta_sq_qsqrt5"][1])
+    if "K0_exact_qsqrt5" in cert:
+        assert K_fin.a == Fraction(cert["K0_exact_qsqrt5"][0]) and K_fin.b == Fraction(cert["K0_exact_qsqrt5"][1])
+    if "kg3_exact_qsqrt5" in cert:
+        assert kg3_plain_exact.a == Fraction(cert["kg3_exact_qsqrt5"][0]) and kg3_plain_exact.b == Fraction(cert["kg3_exact_qsqrt5"][1])
+
+    assert kg3_plain_exact <= target_ub, "Exact Q(sqrt(5)) K_G(3) plain bound check failed!"
+    assert target_ub < Fraction(14546, 10000), "Did not improve on Designolle et al. 2023 (1.4546 < 1.4546336567...)!"
+
+    # [Step 5] Exact Unit-Norm Transfer + S^2 Common-Rotation Averaging Certification
+    rot = certify_unit_norm_rotation_exact(3, norms_sq, eta_sq, K_fin, a_rot=a_rot)
+    kg3_rot_exact = rot["kg_rot_exact"]
+    assert isinstance(kg3_rot_exact, QSqrt5) and kg3_rot_exact < kg3_plain_exact
+
+    return {
+        "dim": 3,
+        "freq": cert.get("freq"),
+        "m_axes": m,
+        "D_orbits": D,
+        "K_atoms": K,
+        "n_simplices": n_tris,
+        "sum_w": sum_w_rat,
+        "eps_1inf": eps_1inf,
+        "K_fin": K_fin,
+        "eta_sq": eta_sq,
+        "plain_exact": kg3_plain_exact,
+        "plain_ub": target_ub,
+        **rot,
+    }
 
 
-def verify_kg4_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
-    """100% ZERO-FLOAT exact algebraic verification of the H_4 (600-cell) world-record certificate for K_G(4)."""
+def verify_kg4_pure_exact(cert_path: str, a_rot: Fraction | None = None) -> Dict[str, object]:
+    """ZERO-FLOAT exact algebraic verification of an H_4 (600-cell) certificate for K_G(4)
+    (plain star-shrinking plus exact unit-norm transfer and S^3 common-rotation averaging).
+    Supports both v1 (`archive_v1/`, freq = 3) and v2 (freq = 4) certificate schemas.
+    """
     with open(cert_path, "r", encoding="utf-8") as f:
         cert = json.load(f)
 
@@ -362,7 +544,8 @@ def verify_kg4_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
          QSqrt5(Fraction(q[3][0]), Fraction(q[3][1])))
         for q in raw_axes
     ]
-    assert all(dot4(q, q).is_pos() for q in exact_axes), "Zero-norm 4D axis found!"
+    norms_sq = [dot4(q, q) for q in exact_axes]
+    assert all(ns.is_pos() for ns in norms_sq), "Zero-norm 4D axis found!"
 
     # [Step 1] Exact H_4 (order 14,400) reflection generators over Q(sqrt(5))^4
     HALF = QSqrt5(Fraction(1, 2), 0)
@@ -457,9 +640,9 @@ def verify_kg4_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
         return -1 if (inv & 1) else 1
 
     # Note: The axis/vertex set V is strictly H_4-invariant across all 14,400 elements, whereas
-    # SciPy's ConvexHull triangulates coplanar 4D faces asymmetrically, so the 38,400-simplex
+    # SciPy's ConvexHull triangulates coplanar 4D faces asymmetrically, so the boundary
     # triangulation is NOT assumed H_4-equivariant. We certify partial T = 0 and ray winding = 1
-    # over all 38,400 simplices, verify det4 > 0 and ||h_vec||^2 directly on every unvisited
+    # over all n_tets simplices, verify det4 > 0 and ||h_vec||^2 directly on every unvisited
     # simplex, propagate ONLY to exact H_4 images that are present in tet_lookup with matching
     # orientation (perm4_sign * det(g) == +1), and assert full coverage via np.all(visited_tet).
     tet_lookup = {tuple(sorted(t)): idx for idx, t in enumerate(oriented_tets)}
@@ -498,9 +681,9 @@ def verify_kg4_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
             if u_idx >= 0 and not visited_tet[u_idx]:
                 assert perm4_sign(src_t, oriented_tets[u_idx]) * int(all_dets[g_idx]) == 1
                 visited_tet[u_idx] = True
-    assert bool(np.all(visited_tet)), "Not all 38,400 4D simplices were certified!"
+    assert bool(np.all(visited_tet)), "Not all 4D simplices were certified!"
 
-    # Pure-integer exact Q(sqrt(5)) ray winding = 1 check using stored witness index j_min in {0,1,2,3} or 4 (hit)!
+    # Pure-integer exact Q(sqrt(5)) ray winding = 1 check using stored witness index j_min in {0,1,2,3} or 4 (hit)
     r_test = (QSqrt5(1, 0), QSqrt5(2, 0), QSqrt5(3, 0), QSqrt5(5, 0))
     ray_hits = 0
     for tidx, (ia, ib, ic, id_) in enumerate(oriented_tets):
@@ -594,25 +777,58 @@ def verify_kg4_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
                 cmax = diff_abs[o]
         eps_1inf = eps_1inf + cmax
 
-    K0_exact = eps_1inf + sum_w_rat
-    kg4_exact = K0_exact / eta_sq
-    assert kg4_exact.a == Fraction(cert["kg4_exact_qsqrt5"][0]) and kg4_exact.b == Fraction(cert["kg4_exact_qsqrt5"][1])
-    assert kg4_exact <= target_ub, "Exact Q(sqrt(5))^4 K_G(4) bound check failed!"
-    assert target_ub < Fraction(154, 100), "Did not strictly shatter 1.54!"
-    assert target_ub < Fraction(3886107027, 2500000000), "Did not strictly beat prior V1 M2 record 1.5544428108!"
+    K_fin = eps_1inf + sum_w_rat
+    kg4_plain_exact = K_fin / eta_sq
+
+    if "eta_sq_qsqrt5" in cert:
+        assert eta_sq.a == Fraction(cert["eta_sq_qsqrt5"][0]) and eta_sq.b == Fraction(cert["eta_sq_qsqrt5"][1])
+    if "K0_exact_qsqrt5" in cert:
+        assert K_fin.a == Fraction(cert["K0_exact_qsqrt5"][0]) and K_fin.b == Fraction(cert["K0_exact_qsqrt5"][1])
+    if "kg4_exact_qsqrt5" in cert:
+        assert kg4_plain_exact.a == Fraction(cert["kg4_exact_qsqrt5"][0]) and kg4_plain_exact.b == Fraction(cert["kg4_exact_qsqrt5"][1])
+
+    assert kg4_plain_exact <= target_ub, "Exact Q(sqrt(5))^4 K_G(4) plain bound check failed!"
     # Elementary rational proof that target_ub < 25/16 < pi/2:
-    # Since sin(x) < x - x^3/6 + x^5/120 for all x > 0, evaluating at x = 25/48 gives < 1/2 = sin(pi/6), so 25/48 < pi/6 => 25/16 < pi/2!
+    # Since sin(x) < x - x^3/6 + x^5/120 for all x > 0, evaluating at x = 25/48 gives < 1/2 = sin(pi/6), so 25/48 < pi/6 => 25/16 < pi/2.
     x_rat = Fraction(25, 48)
     assert x_rat - (x_rat ** 3) / 6 + (x_rat ** 5) / 120 < Fraction(1, 2)
     assert target_ub < Fraction(25, 16)
-    return kg4_exact, target_ub
+
+    # [Step 4] Exact Unit-Norm Transfer + S^3 Common-Rotation Averaging Certification
+    rot = certify_unit_norm_rotation_exact(4, norms_sq, eta_sq, K_fin, a_rot=a_rot)
+    kg4_rot_exact = rot["kg_rot_exact"]
+    assert isinstance(kg4_rot_exact, QSqrt5) and kg4_rot_exact < kg4_plain_exact
+
+    return {
+        "dim": 4,
+        "freq": cert.get("freq", 4 if cert.get("label") == "H4_freq4_unwarped" else None),
+        "m_axes": m,
+        "D_orbits": D,
+        "K_atoms": K,
+        "n_simplices": n_tets,
+        "sum_w": sum_w_rat,
+        "eps_1inf": eps_1inf,
+        "K_fin": K_fin,
+        "eta_sq": eta_sq,
+        "plain_exact": kg4_plain_exact,
+        "plain_ub": target_ub,
+        **rot,
+    }
 
 
 def enforce_ast_zero_float_gate() -> None:
-    """Syntactically audit QSqrt5, verify_kg3_pure_exact, and verify_kg4_pure_exact to ensure
-    ZERO float literals, ZERO calls to float(), math.sqrt, ConvexHull, linalg, or np.float64!"""
+    """Syntactically audit all algebraic proof verifiers and helpers to ensure
+    ZERO float literals, ZERO calls to float(), sqrt, ConvexHull, linalg, or np.float64."""
     banned_names = {"float", "float16", "float32", "float64", "sqrt", "ConvexHull", "linalg", "solve", "to_float"}
-    for obj in (QSqrt5, verify_kg3_pure_exact, verify_kg4_pure_exact):
+    audited_objs = (
+        QSqrt5,
+        int_floor_root,
+        qsqrt5_rat_ceil,
+        certify_unit_norm_rotation_exact,
+        verify_kg3_pure_exact,
+        verify_kg4_pure_exact,
+    )
+    for obj in audited_objs:
         tree = ast.parse(inspect.getsource(obj))
         for node in ast.walk(tree):
             if isinstance(node, ast.Constant) and isinstance(node.value, float):
@@ -624,6 +840,19 @@ def enforce_ast_zero_float_gate() -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Standalone zero-float verification suite for Grothendieck-Coxeter bounds.")
+    parser.add_argument(
+        "--skip-archive",
+        action="store_true",
+        help="Skip Gate 4 verification of archive_v1/ intermediate Table-2 certificates.",
+    )
+    parser.add_argument(
+        "--verify-archive",
+        action="store_true",
+        help="Explicitly enable Gate 4 verification of archive_v1/ certificates (enabled by default when present).",
+    )
+    args = parser.parse_args()
+
     t0 = time.time()
     print("=========================================================================")
     print(" GROTHENDIECK-COXETER BOUNDS: STANDALONE ZERO-FLOAT VERIFICATION SUITE")
@@ -633,35 +862,70 @@ def main() -> None:
     enforce_ast_zero_float_gate()
     print("[PASS] Gate 0: Syntactic AST Audit — 0 float literals/calls in algebraic proof verifiers!")
 
-    # [1] 100-Digit Outward-Rounded mpmath.iv Sonine-Gegenbauer-Bessel & Jacobi-Anger Coincidence
+    # [1] 100-Digit Outward-Rounded mpmath.iv Sonine-Gegenbauer-Bessel & Jacobi-Anger Identity
     from certify_bessel_gegenbauer_iv import certify_krivine_s_d, bessel_j_iv
     import mpmath as mp
     from mpmath import iv
     _, kg3_sg = certify_krivine_s_d(3)
     _, kg4_sg = certify_krivine_s_d(4)
     assert iv.pi / iv.mpf(2) in kg4_sg, "d=4 Sonine-Gegenbauer bound did not enclose pi/2!"
-    # Also verify Jacobi-Anger identity sum_{k=1}^35 8*k^2*J_{2k}(1) == 1 within [0, 10^-75]!
     s_ja = iv.mpf(0)
     for k in range(1, 36):
         s_ja += iv.mpf(8 * k * k) * bessel_j_iv(4 * k, iv.mpf(1))
     assert abs(s_ja - iv.mpf(1)).b < mp.mpf("1e-75")
     print(f"[PASS] Gate 1: 100-Digit mpmath.iv Sonine-Gegenbauer-Bessel & d=4 Jacobi-Anger Identity (K_G^SG(3)={mp.nstr(kg3_sg.a, 12)}, K_G^SG(4)=pi/2)!")
 
-    # [2] Pure-Exact Q(sqrt(5))^3 Verification of K_G(3) Upper Bound
-    t3 = time.time()
-    _, ub3 = verify_kg3_pure_exact(os.path.join(HERE, "kg3_h3_exact_certificate.json"))
-    v3_lb = Fraction(1, 1) / ub3
-    print(f"[PASS] Gate 2: Pure-Exact Q(sqrt(5))^3 K_G(3) Certificate verified in {time.time()-t3:.2f}s:")
-    print(f"       K_G(3) <= {ub3}  ({mp.nstr(mp.mpf(ub3.numerator)/ub3.denominator, 12)} < 1.4532938656 < 1.4546 < 1.4546336567...)")
-    print(f"       v_c^proj(Werner) >= {v3_lb}  ({mp.nstr(mp.mpf(v3_lb.numerator)/v3_lb.denominator, 12)} > 0.6880920808 > 0.6875 > 0.6874583132...)")
+    def fmt_frac(fr: Fraction, digits: int = 12) -> str:
+        return mp.nstr(mp.mpf(fr.numerator) / fr.denominator, digits)
 
-    # [3] Pure-Exact Q(sqrt(5))^4 Verification of K_G(4) Upper Bound
+    # [2] Pure-Exact Q(sqrt(5))^3 Verification of K_G(3) Upper Bounds (H_3, freq = 10)
+    t3 = time.time()
+    res3 = verify_kg3_pure_exact(os.path.join(HERE, "kg3_h3_exact_certificate.json"))
+    ub3_plain: Fraction = res3["plain_ub"]  # type: ignore[assignment]
+    ub3_rot: Fraction = res3["rot_ub"]  # type: ignore[assignment]
+    assert ub3_plain < Fraction(454154333, 312500000), "f=10 plain bound did not strictly improve f=9!"
+    assert ub3_rot <= Fraction(1449100, 1000000), "f=10 rotation bound exceeded 1.449100!"
+    v3_plain_lb = Fraction(1, 1) / ub3_plain
+    v3_rot_lb = Fraction(1, 1) / ub3_rot
+    print(f"[PASS] Gate 2: Pure-Exact Q(sqrt(5))^3 H_3 (freq = 10) Certificate verified in {time.time()-t3:.2f}s:")
+    print(f"       Plain shrinking:   K_G(3) <= {ub3_plain} ({fmt_frac(ub3_plain)}),  v_c^proj >= {v3_plain_lb} ({fmt_frac(v3_plain_lb)})")
+    print(f"       S^2 rotation avg:  K_G(3) <= {ub3_rot} ({fmt_frac(ub3_rot)}),  v_c^proj >= {v3_rot_lb} ({fmt_frac(v3_rot_lb)})  [a={res3['a']}, h0={fmt_frac(res3['h0'])}]")
+
+    # [3] Pure-Exact Q(sqrt(5))^4 Verification of K_G(4) Upper Bounds (H_4, freq = 4)
     t4 = time.time()
-    _, ub4 = verify_kg4_pure_exact(os.path.join(HERE, "kg4_h4_exact_certificate.json"))
-    v4_lb = Fraction(1, 1) / ub4
-    print(f"[PASS] Gate 3: Pure-Exact Q(sqrt(5))^4 K_G(4) Certificate verified in {time.time()-t4:.2f}s:")
-    print(f"       K_G(4) <= {ub4}  ({mp.nstr(mp.mpf(ub4.numerator)/ub4.denominator, 12)} < 1.54 < 1.5544428108 < 25/16 < pi/2)")
-    print(f"       v_c^proj(S^3) >= {v4_lb}  ({mp.nstr(mp.mpf(v4_lb.numerator)/v4_lb.denominator, 12)} > 0.6433173308 > 2/pi)")
+    res4 = verify_kg4_pure_exact(os.path.join(HERE, "kg4_h4_exact_certificate.json"))
+    ub4_plain: Fraction = res4["plain_ub"]  # type: ignore[assignment]
+    ub4_rot: Fraction = res4["rot_ub"]  # type: ignore[assignment]
+    assert ub4_plain < Fraction(154, 100), "f=4 plain bound did not lie below 1.54!"
+    assert ub4_plain < Fraction(3886107027, 2500000000), "f=4 plain bound did not strictly improve f=3!"
+    assert ub4_rot <= Fraction(1533456, 1000000) < Fraction(154, 100) < Fraction(25, 16)
+    v4_plain_lb = Fraction(1, 1) / ub4_plain
+    v4_rot_lb = Fraction(1, 1) / ub4_rot
+    print(f"[PASS] Gate 3: Pure-Exact Q(sqrt(5))^4 H_4 (freq = 4) Certificate verified in {time.time()-t4:.2f}s:")
+    print(f"       Plain shrinking:   K_G(4) <= {ub4_plain} ({fmt_frac(ub4_plain)} < 1.54 < 25/16 < pi/2),  v_c^proj >= {v4_plain_lb} ({fmt_frac(v4_plain_lb)})")
+    print(f"       S^3 rotation avg:  K_G(4) <= {ub4_rot} ({fmt_frac(ub4_rot)} < 1.54 < 25/16 < pi/2),  v_c^proj >= {v4_rot_lb} ({fmt_frac(v4_rot_lb)})  [a={res4['a']}, h0={fmt_frac(res4['h0'])}]")
+
+    # [4] Archive v1 Table-2 Certificates (H_3 freq = 9 & H_4 freq = 3)
+    arch3 = os.path.join(HERE, "archive_v1", "kg3_h3_exact_certificate.json")
+    arch4 = os.path.join(HERE, "archive_v1", "kg4_h4_exact_certificate.json")
+    if not args.skip_archive and (args.verify_archive or (os.path.isfile(arch3) and os.path.isfile(arch4))):
+        ta3 = time.time()
+        ra3 = verify_kg3_pure_exact(arch3)
+        ub3a_p: Fraction = ra3["plain_ub"]  # type: ignore[assignment]
+        ub3a_r: Fraction = ra3["rot_ub"]  # type: ignore[assignment]
+        assert ub3_plain < ub3a_p and ub3_rot < ub3a_r
+        print(f"[PASS] Gate 4a: Archive v1 H_3 (freq = 9) Certificate verified in {time.time()-ta3:.2f}s:")
+        print(f"       Plain shrinking:   K_G(3) <= {ub3a_p} ({fmt_frac(ub3a_p)}),  v_c^proj >= {Fraction(1,1)/ub3a_p} ({fmt_frac(Fraction(1,1)/ub3a_p)})")
+        print(f"       S^2 rotation avg:  K_G(3) <= {ub3a_r} ({fmt_frac(ub3a_r)}),  v_c^proj >= {Fraction(1,1)/ub3a_r} ({fmt_frac(Fraction(1,1)/ub3a_r)})  [a={ra3['a']}, h0={fmt_frac(ra3['h0'])}]")
+
+        ta4 = time.time()
+        ra4 = verify_kg4_pure_exact(arch4)
+        ub4a_p: Fraction = ra4["plain_ub"]  # type: ignore[assignment]
+        ub4a_r: Fraction = ra4["rot_ub"]  # type: ignore[assignment]
+        assert ub4_plain < ub4a_p and ub4_rot < ub4a_r
+        print(f"[PASS] Gate 4b: Archive v1 H_4 (freq = 3) Certificate verified in {time.time()-ta4:.2f}s:")
+        print(f"       Plain shrinking:   K_G(4) <= {ub4a_p} ({fmt_frac(ub4a_p)}),  v_c^proj >= {Fraction(1,1)/ub4a_p} ({fmt_frac(Fraction(1,1)/ub4a_p)})")
+        print(f"       S^3 rotation avg:  K_G(4) <= {ub4a_r} ({fmt_frac(ub4a_r)}),  v_c^proj >= {Fraction(1,1)/ub4a_r} ({fmt_frac(Fraction(1,1)/ub4a_r)})  [a={ra4['a']}, h0={fmt_frac(ra4['h0'])}]")
 
     print("=========================================================================")
     print(f" ALL ZERO-FLOAT VERIFICATION GATES PASSED CLEANLY IN {time.time()-t0:.2f}s (EXIT 0)")

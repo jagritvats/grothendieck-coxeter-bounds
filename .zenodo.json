@@ -1,12 +1,12 @@
 {
-  "title": "Improved Upper Bounds on the Three- and Four-Dimensional Real Grothendieck Constants and Two-Qubit Werner Bell Locality via Non-Crystallographic Coxeter Reduction over Q(sqrt(5))",
+  "title": "Upper Bounds on Four- and Three-Dimensional Real Grothendieck Constants via Coxeter Symmetry and Common-Rotation Averaging",
   "upload_type": "software",
-  "description": "Self-contained verification artifacts certifying improved exact algebraic upper bounds on the three- and four-dimensional real Grothendieck constants via non-crystallographic Coxeter symmetry (H_3 and H_4) over Q(sqrt(5)): K_G(3) <= 2903444863/2000000000 = 1.4517224315 (two-qubit Werner projective Bell-locality threshold v_c^proj >= 0.6888369142, IQOQI Open Quantum Problem N11, closing 16.23% of [1.43670, 1.4546336567...] and 16.1% against the four-decimal rounded bound 1.4546) via a rationally warped frequency-10 geodesic icosahedron (501 axes, 2,204 active signed orbits, 4,398 strategies), and K_G(4) <= 1539152001/1000000000 = 1.5391520010 < 1.54 < 25/16 < pi/2 (v_c^proj(S^3) >= 0.6497084104, breaking Krivine's 1979 quaternion barrier by >2.01%) via the frequency-4 subdivision of the regular 600-cell (3,240 axes, 967 active signed orbits, 967 basic strategies). Includes bundled exact Q(sqrt(5)) certificates (kg3_h3_exact_certificate.json, kg4_h4_exact_certificate.json), archived f=9/f=3 certificates (archive_v1/), C++20 OpenMP search engines (push_v2/), the primary end-to-end AST-enforced zero-float Python verification suite (verify_all_m2.py), a 100-digit mpmath.iv Sonine-Gegenbauer-Bessel certifier with exact integer factorials and 140! outward-rounding validation (certify_bessel_gegenbauer_iv.py), a lightweight zero-axiom Lean 4.36.0 arithmetic supplement (GrothendieckCoxeterBounds.lean, 340 lines, 20 theorems, zero sorry, zero native_decide, zero custom axioms), an accompanying CUDA/Colab GPU notebook (colab_coxeter_grothendieck_gpu.ipynb), and the LaTeX manuscript (paper.tex).",
+  "description": "Self-contained verification artifacts certifying improved exact algebraic upper bounds on the four- and three-dimensional real Grothendieck constants via non-crystallographic Coxeter symmetry (H_4 and H_3) over Q(sqrt(5)), exact unit-norm transfer, and S^3/S^2 common-rotation averaging: K_G(4) <= 38336363/25000000 = 1.53345452 < 1.54 < 25/16 < pi/2 (v_c^proj(S^3) >= 0.6521223726, 2.38% below Krivine's 1979 bound pi/2 and closing 43.93% of [1.48579, pi/2]; plain star-shrinking gives 1539152001/1000000000 = 1.5391520010) via the frequency-4 subdivision of the regular 600-cell (3,240 axes, 967 active signed orbits, 967 basic strategies), and K_G(3) <= 1449093979/1000000000 = 1.449093979 (two-qubit Werner projective Bell-locality threshold v_c^proj >= 0.6900863674 > 0.69, Problem N11 at openquantumproblems.com/p/N11; plain star-shrinking gives 2903444863/2000000000 = 1.4517224315) via a rationally warped frequency-10 geodesic icosahedron (501 axes, 2,204 active signed orbits, 4,398 strategies). Includes bundled exact Q(sqrt(5)) certificates (kg4_h4_exact_certificate.json, kg3_h3_exact_certificate.json), archived f=3/f=9 certificates (archive_v1/), C++20 OpenMP search engines (push_v2/), the primary end-to-end AST-enforced zero-float Python verification suite (verify_all_m2.py, Gates 0-4), a 100-digit mpmath.iv Sonine-Gegenbauer-Bessel certifier (certify_bessel_gegenbauer_iv.py), a lightweight Lean 4.36.0 arithmetic supplement (GrothendieckCoxeterBounds.lean, 444 lines, 22 theorems, Init core only, no custom axioms, no sorry, no native_decide), an accompanying CUDA/Colab GPU notebook (colab_coxeter_grothendieck_gpu.ipynb), and the LaTeX manuscript (paper.tex).",
   "creators": [
     {
       "name": "Vats, Jagrit",
       "affiliation": "Independent Researcher, Bengaluru, India",
-      "orcid": "0009-0007-6256-031X"
+      "orcid": "https://orcid.org/0009-0007-6256-031X"
     }
   ],
   "keywords": [
@@ -16,11 +16,12 @@
     "Coxeter groups",
     "600-cell",
     "icosahedral symmetry",
+    "common-rotation averaging",
     "linear programming",
     "Lean 4",
     "formal verification"
   ],
   "license": "mit",
   "access_right": "open",
-  "version": "1.0.1"
+  "version": "1.1.0"
 }
