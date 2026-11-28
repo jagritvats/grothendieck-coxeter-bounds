@@ -129,7 +129,7 @@ Why do discrete $H_4$ polyhedral constructions descend strictly below $\pi/2$ wh
 \[
   \sum_{k=1}^\infty 8 k^2 J_{2k}(z) = z^2 \qquad \forall z \in \mathbb{C},
 \]
-and dividing by $x = \pi v / 2$ immediately recovers Krivine's saturation identity $\Phi_4(v) = \pi v / 2$ on $(0, 1]$~\cite[Prop.~12]{Krivine1977}, hence $K_G^{\mathrm{SG}}(4) = \pi/2$. (Outward-rounded $100$-digit \texttt{mpmath.iv} enclosures of $K_G^{\mathrm{SG}}(3) = 1.5162472518\ldots$ and $K_G^{\mathrm{SG}}(4) = \pi/2$ are independently verified in \texttt{certify\_bessel\_gegenbauer\_iv.py}.) Because the single sine-kernel inversion pays the worst-case $L^\infty$ Gegenbauer envelope $\binom{\ell+1}{\ell} = \ell + 1$ at every odd harmonic simultaneously, improving beyond $\pi/2$ motivates multi-band discrete $(H_4 \times \Z_{AB})$-orbit sign strategies aligned with the $600$-cell.
+and dividing by $x = \pi v / 2$ immediately recovers Krivine's saturation identity $\Phi_4(v) = \pi v / 2$ on $(0, 1]$~\cite[Prop.~12]{Krivine1977}, hence $K_G^{\mathrm{SG}}(4) = \pi/2$. (Outward-rounded $100$-digit \texttt{mpmath.iv} enclosures are independently verified in \texttt{certify\_bessel\_gegenbauer\_iv.py}, giving $K_G^{\mathrm{SG}}(3) = 1.5162472518\ldots$ and $K_G^{\mathrm{SG}}(4) = \pi/2$.) Because the single sine-kernel inversion pays the worst-case $L^\infty$ Gegenbauer envelope $\binom{\ell+1}{\ell} = \ell + 1$ at every odd harmonic simultaneously, improving beyond $\pi/2$ motivates multi-band discrete $(H_4 \times \Z_{AB})$-orbit sign strategies aligned with the $600$-cell.
 \end{remark}
 
 Table~\ref{tab:summary} places Theorems~\ref{thm:kg4} and~\ref{thm:kg3} alongside current lower and upper bounds in the literature.
@@ -417,13 +417,12 @@ Rounding each LP weight $w_k$ to an exact rational in $10^{-12}\Z_{\ge 0}$ yield
     c_3 &= 91\,050\,852\,179\,601\,424\,182\,803\,171\,087\,008\,572\,846\,520\,794\,850\,769\,986\,463\,076.
   \end{align*}
   For $S^2$ common-rotation averaging (Theorem~\ref{thm:rotation}), taking $h_0 = \frac{997\,480\,191\,165}{10^{12}}$, $a = \frac{239}{250} = 0.956$, and $S = \frac{82\,181\,959\,654}{10^{12}}$ gives $\lambda_3 = 0.996771461714\ldots$ and exact ratio $K_{\mathrm{fin}} / (L_{\min}^2 \lambda_3) = (-a_3^{\mathrm{rot}} + b_3^{\mathrm{rot}}\sqrt{5}) / c_3^{\mathrm{rot}} = 1.44909397842936709\ldots$ with
-  {\footnotesize
   \begin{align*}
-    a_3^{\mathrm{rot}} &= 28\,534\,445\,050\,116\,231\,685\,228\,433\,901\,221\,207\,353\,446\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000, \\
-    b_3^{\mathrm{rot}} &= 12\,773\,658\,058\,533\,768\,802\,716\,978\,769\,288\,248\,844\,986\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000, \\
-    c_3^{\mathrm{rot}} &= 19\,545\,102\,336\,261\,980\,579\,509\,299\,313\,179\,948\,827\,096\,256\,806\,711\,690\,136\,283\,465\,891\,069\,308\,508\,912\,347\,209\,369,
+    a_3^{\mathrm{rot}} &= 28\,534\,445\,050\,116\,231\,685\,228\,433\,901\,221\,207\,353\,446 \times 10^{48}, \\
+    b_3^{\mathrm{rot}} &= 12\,773\,658\,058\,533\,768\,802\,716\,978\,769\,288\,248\,844\,986 \times 10^{48}, \\
+    c_3^{\mathrm{rot}} &= 19\,545\,102\,336\,261\,980\,579\,509\,299\,313\,179\,948\,827\,096 \times 10^{45} \\
+                       &\quad + 256\,806\,711\,690\,136\,283\,465\,891\,069\,308\,508\,912\,347\,209\,369,
   \end{align*}
-  }%
   satisfying $(-a_3^{\mathrm{rot}} + b_3^{\mathrm{rot}}\sqrt{5}) / c_3^{\mathrm{rot}} \le \frac{1\,449\,093\,979}{1\,000\,000\,000} = 1.449093979$ by pure integer comparison $(1\,449\,093\,979 \, c_3^{\mathrm{rot}} + 1\,000\,000\,000 \, a_3^{\mathrm{rot}})^2 \ge 5 (1\,000\,000\,000 \, b_3^{\mathrm{rot}})^2$, proving Theorem~\ref{thm:kg3}.
 \end{itemize}
 
@@ -440,7 +439,7 @@ Because $4$-tier tensorized Max-2-XOR pricing and analytic-center interior-point
 
 \section*{Acknowledgments and Use of AI-Assisted Tools}
 
-Large language models assisted during this project with exploratory search, verification-script scaffolding, and LaTeX drafting. Every proof, algebraic derivation, numerical claim, and bibliographic citation was checked by the author, and all main bounds are verified end-to-end by exact $\Q(\sqrt{5})$ arithmetic in \texttt{verify\_all\_m2.py} (with $100$-digit \texttt{mpmath.iv} Bessel enclosures in \texttt{certify\_bessel\_gegenbauer\_iv.py} and Lean~4 arithmetic cross-checks in \texttt{GrothendieckCoxeterBounds.lean}).
+Large language models assisted during this project with exploratory search, verification-script scaffolding, and LaTeX drafting. Every proof, algebraic derivation, numerical claim, and bibliographic citation was checked by the author, and all main bounds are verified end-to-end by exact $\Q(\sqrt{5})$ arithmetic in \texttt{verify\_all\_m2.py}. Companion $100$-digit \texttt{mpmath.iv} enclosures are verified in \texttt{certify\_bessel\_gegenbauer\_iv.py}, and Lean~4 arithmetic cross-checks are verified in \texttt{GrothendieckCoxeterBounds.lean}.
 
 \begin{thebibliography}{99}
 
