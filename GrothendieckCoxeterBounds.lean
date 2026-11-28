@@ -297,7 +297,8 @@ def kg3SlackZSqrt5V2 : ZSqrt5 :=
 
 /-- Kernel-checked positivity of the exported `Z[sqrt 5]` slack
     `U_3^{(v2)} * kg3ExactDenV2 - kg3ExactNumV2 * 2000000000 >= 0` together with the rational
-    comparisons `2903444863 / 2000000000 < 454154333 / 312500000 < 14546 / 10000`. -/
+    comparisons `2903444863 / 2000000000 < 454154333 / 312500000 < 14546 / 10000`
+    (strictly below Designolle et al. PRR 2023 `1 / v_low = 1.4546336567...`, reported rounded as `1.4546`). -/
 theorem kg3_v2_record_certificate_valid :
     kg3ExactDenV2 > 0 ∧
     isNonnegZSqrt5 kg3SlackZSqrt5V2 = true ∧

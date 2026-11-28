@@ -6,8 +6,8 @@ Verifies from first principles with ZERO floating-point arithmetic in the algebr
   [Gate 1] 100-Digit Outward-Rounded `mpmath.iv` Enclosure of Sonine-Gegenbauer-Bessel Bounds
            K_G^{SG}(d) (d = 3..8) & Exact Jacobi-Anger Coincidence K_G^{SG}(4) == pi/2.
   [Gate 2] Pure-Integer / Q(sqrt(5))^3 Certification of the 3D Grothendieck Upper Bound:
-             K_G(3) <= 2903444863 / 2000000000 = 1.4517224315  (< 1.4532938656 < 1.4546, IQOQI OQP N11)
-             v_c^proj(Werner) >= 2000000000 / 2903444863 = 0.6888369142  (> 0.6880920808 > 11/16 = 0.6875)
+             K_G(3) <= 2903444863 / 2000000000 = 1.4517224315  (< 1.4532938656 < 1.4546 < 1.4546336567..., IQOQI OQP N11)
+             v_c^proj(Werner) >= 2000000000 / 2903444863 = 0.6888369142  (> 0.6880920808 > 0.6875 > 0.6874583132...)
            via H_3 = I_h (order 120, freq = 10, gamma = -22/100) orbit reduction & degree-1 triangulation.
   [Gate 3] Pure-Integer / Q(sqrt(5))^4 Certification of the 4D Grothendieck Upper Bound:
              K_G(4) <= 1539152001 / 1000000000 = 1.5391520010  (< 1.54 < 1.5544428108 < 25/16 < pi/2)
@@ -324,7 +324,7 @@ def verify_kg3_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
     assert kg3_exact.a == Fraction(cert["kg3_exact_qsqrt5"][0]) and kg3_exact.b == Fraction(cert["kg3_exact_qsqrt5"][1])
     assert kg3_exact <= target_ub, "Exact Q(sqrt(5)) K_G(3) bound check failed!"
     assert target_ub < Fraction(454154333, 312500000), "Did not strictly beat prior V1 M2 record 1.4532938656!"
-    assert target_ub < Fraction(14546, 10000), "Did not beat Designolle et al. 1.4546!"
+    assert target_ub < Fraction(14546, 10000), "Did not beat Designolle et al. 2023 (1.4546 < 1.4546336567...)!"
     return kg3_exact, target_ub
 
 
@@ -456,6 +456,12 @@ def verify_kg4_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
         inv = sum(1 for a_i in range(4) for b_j in range(a_i + 1, 4) if p[a_i] > p[b_j])
         return -1 if (inv & 1) else 1
 
+    # Note: The axis/vertex set V is strictly H_4-invariant across all 14,400 elements, whereas
+    # SciPy's ConvexHull triangulates coplanar 4D faces asymmetrically, so the 38,400-simplex
+    # triangulation is NOT assumed H_4-equivariant. We certify partial T = 0 and ray winding = 1
+    # over all 38,400 simplices, verify det4 > 0 and ||h_vec||^2 directly on every unvisited
+    # simplex, propagate ONLY to exact H_4 images that are present in tet_lookup with matching
+    # orientation (perm4_sign * det(g) == +1), and assert full coverage via np.all(visited_tet).
     tet_lookup = {tuple(sorted(t)): idx for idx, t in enumerate(oriented_tets)}
     assert len(tet_lookup) == n_tets, "Duplicate 4D simplex in triangulation!"
     visited_tet = np.zeros(n_tets, dtype=bool)
@@ -483,6 +489,7 @@ def verify_kg4_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
         hn2 = dot4(h_vec, h_vec)
         if max_h_norm2 is None or max_h_norm2 < hn2:
             max_h_norm2 = hn2
+        visited_tet[tidx] = True
 
         ga, gb, gc, gd = full_perm[:, ia], full_perm[:, ib], full_perm[:, ic], full_perm[:, id_]
         for g_idx in range(14400):
@@ -491,6 +498,7 @@ def verify_kg4_pure_exact(cert_path: str) -> Tuple[QSqrt5, Fraction]:
             if u_idx >= 0 and not visited_tet[u_idx]:
                 assert perm4_sign(src_t, oriented_tets[u_idx]) * int(all_dets[g_idx]) == 1
                 visited_tet[u_idx] = True
+    assert bool(np.all(visited_tet)), "Not all 38,400 4D simplices were certified!"
 
     # Pure-integer exact Q(sqrt(5)) ray winding = 1 check using stored witness index j_min in {0,1,2,3} or 4 (hit)!
     r_test = (QSqrt5(1, 0), QSqrt5(2, 0), QSqrt5(3, 0), QSqrt5(5, 0))
@@ -644,8 +652,8 @@ def main() -> None:
     _, ub3 = verify_kg3_pure_exact(os.path.join(HERE, "kg3_h3_exact_certificate.json"))
     v3_lb = Fraction(1, 1) / ub3
     print(f"[PASS] Gate 2: Pure-Exact Q(sqrt(5))^3 K_G(3) Certificate verified in {time.time()-t3:.2f}s:")
-    print(f"       K_G(3) <= {ub3}  ({mp.nstr(mp.mpf(ub3.numerator)/ub3.denominator, 12)} < 1.4532938656 < 1.4546)")
-    print(f"       v_c^proj(Werner) >= {v3_lb}  ({mp.nstr(mp.mpf(v3_lb.numerator)/v3_lb.denominator, 12)} > 0.6880920808 > 0.6875)")
+    print(f"       K_G(3) <= {ub3}  ({mp.nstr(mp.mpf(ub3.numerator)/ub3.denominator, 12)} < 1.4532938656 < 1.4546 < 1.4546336567...)")
+    print(f"       v_c^proj(Werner) >= {v3_lb}  ({mp.nstr(mp.mpf(v3_lb.numerator)/v3_lb.denominator, 12)} > 0.6880920808 > 0.6875 > 0.6874583132...)")
 
     # [3] Pure-Exact Q(sqrt(5))^4 Verification of K_G(4) Upper Bound
     t4 = time.time()

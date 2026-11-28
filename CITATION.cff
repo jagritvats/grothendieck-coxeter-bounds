@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use these verification artifacts or cite these bounds, please cite this work using the metadata below."
 title: "Improved Upper Bounds on the Three- and Four-Dimensional Real Grothendieck Constants and Two-Qubit Werner Bell Locality via Non-Crystallographic Coxeter Reduction over Q(sqrt(5))"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-11-28"
 license: MIT
 authors:
