@@ -1,0 +1,48 @@
+name: Verify Grothendieck-Coxeter Certificates & Lean 4 Kernel Proof
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-python-zero-float:
+    name: Zero-Float Q(sqrt(5)) Verification & 100-Digit mpmath.iv Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run AST zero-float verifier & 100-digit Sonine-Gegenbauer suite
+        run: python -B -W error verify_all_m2.py
+
+  verify-lean4-kernel:
+    name: Lean 4.36.0 Pure-Core Kernel Verification (Zero Sorry / Zero Axioms)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Typecheck GrothendieckCoxeterBounds.lean & audit axioms with Lean 4.36.0 kernel
+        run: |
+          set -euo pipefail
+          lean GrothendieckCoxeterBounds.lean
+          {
+            cat GrothendieckCoxeterBounds.lean
+            echo ""
+            echo "#print axioms GrothendieckCoxeterV2.znorm_mul"
+            echo "#print axioms GrothendieckCoxeterV2.column_linf_l1_duality"
+            echo "#print axioms GrothendieckCoxeterV2.star_shrinking_ratio_certificate"
+            echo "#print axioms GrothendieckCoxeterV2.isNonnegZSqrt5_sound"
+            echo "#print axioms GrothendieckCoxeterV2.kg3_v2_record_certificate_valid"
+            echo "#print axioms GrothendieckCoxeterV2.kg4_v2_shatters_1540_and_krivine_pi_over_2"
+          } > /tmp/audit_axioms.lean
+          lean /tmp/audit_axioms.lean | tee lean_output.txt
+          ! grep -E '(sorryAx|Lean\.ofReduceBool|LC\.ofReduceBool|Lean\.trustCompiler)' lean_output.txt
+          ! grep -E '^\s*axiom\b' GrothendieckCoxeterBounds.lean

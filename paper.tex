@@ -1,0 +1,457 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Tr}{\operatorname{Tr}}
+
+\title{\textbf{Improved Upper Bounds on the Three- and Four-Dimensional Real Grothendieck Constants and Two-Qubit Werner Bell Locality via Non-Crystallographic Coxeter Reduction over $\Q(\sqrt{5})$}}
+\author{Jagrit Vats\\
+\small Independent Researcher, Bengaluru, India\\
+\small \texttt{jagritvats6@gmail.com}\\
+\small \url{https://github.com/jagritvats/grothendieck-coxeter-bounds}}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The $d$-dimensional real Grothendieck constant $K_G(d)$ governs both finite-rank semidefinite relaxations of quadratic binary optimization and exact local-hidden-variable (LHV) thresholds in quantum information theory. By the theorem of Ac\'{\i}n, Gisin, and Toner (2006), $v_c^{\mathrm{proj}} = 1 / K_G(3)$ is the exact projective Bell-locality threshold of the two-qubit Werner state $\rho_v^W = v|\Psi^-\rangle\langle\Psi^-| + \frac{1-v}{4}I_4$ (IQOQI Open Quantum Problem N11), previously bracketed within $1.43670 \le K_G(3) \le 16/11 \approx 1.45455$ (reported as $1.4546$), while in dimension $d = 4$, Krivine's 1979 quaternion bound $K_G(4) \le \pi/2 \approx 1.5707963$ has stood unbeaten for forty-seven years. Here we exploit the two exceptional non-crystallographic Coxeter reflection groups in dimensions $3$ and $4$---the icosahedral group $H_3 = I_h$ of order $120$ and the $600$-cell group $H_4$ of order $14{,}400$---together with exact arithmetic over the golden quadratic field $\Q(\sqrt{5})$, topological degree-$1$ star-triangulation inradius certificates, and signed $(G \times \Z_{AB})$-orbit linear programming. First, using rational quadratic barycentric warping $w(t) = t(1 - \frac{22}{100}t)$ to relieve pentavalent curvature congestion on a frequency-$10$ ($501$-axis / $1{,}002$-vertex) geodesic icosahedron ($2{,}204$ active signed orbits, $113.9\times$ compression), we prove the exact algebraic bound
+\[
+  K_G(3) \le \frac{2\,903\,444\,863}{2\,000\,000\,000} = 1.4517224315, \qquad
+  v_c^{\mathrm{proj}}(\rho_v^W) \ge \frac{2\,000\,000\,000}{2\,903\,444\,863} \approx 0.6888369142,
+\]
+closing $15.8\%$ of the exact open interval $[1.43670, 16/11]$ ($16.1\%$ of $[1.43670, 1.4546]$) and strictly improving both the $2023$ bound $K_G(3) \le 16/11$ ($v_c^{\mathrm{proj}} \ge 11/16 = 0.6875$) and our frequency-$9$ benchmark $1.4532938656$. Second, on the frequency-$4$ subdivision of the four-dimensional regular $600$-cell ($3{,}240$ antipodal axes / $6{,}480$ vertices compressed $10{,}855.8$-fold into $967$ active signed $(H_4 \times \Z_{AB})$-orbits), we prove
+\[
+  K_G(4) \le \frac{1\,539\,152\,001}{1\,000\,000\,000} = 1.5391520010 < 1.54 < \frac{\pi}{2},
+\]
+lowering the four-dimensional upper bound by more than $2.01\%$ below Krivine's $1979$ quaternion barrier using $967$ basic orbit strategies (and raising $v_c^{\mathrm{proj}}(S^3)$ from $2/\pi \approx 0.6366197724$ to $\ge 0.6497084104$). Third, we prove via Jacobi--Anger Bessel identities that the infinite-series spherical Sonine--Gegenbauer--Bessel Krivine bound on $S^3$ equals $\pi/2$ identically, explaining why smooth harmonic inversion stalled at $\pi/2$ and why discrete polyhedral $H_4$ local models are essential. The primary end-to-end algebraic proofs execute in pure arbitrary-precision $\Q(\sqrt{5})$ rational arithmetic with a syntactic AST zero-float gate (\texttt{verify\_all\_m2.py}), complemented by a lightweight zero-axiom Lean~4 arithmetic supplement (\texttt{GrothendieckCoxeterBounds.lean}) independently kernel-checking the $\Z[\sqrt{5}]$ ring algebra, abstract gauge lemmas, and final rational upper-bound slack inequalities.
+\end{abstract}
+
+\section{Introduction}
+
+In his landmark 1953 \emph{R\'esum\'e}~\cite{Grothendieck1953}, Grothendieck proved that there exists a universal constant $K_G$ bounding the ratio between the Hilbert-space relaxation and the $\ell_\infty \to \ell_1$ norm of any finite real matrix. Restricting the inner-product vectors to the Euclidean unit ball $B^d = \{x \in \R^d : \|x\|_2 \le 1\}$ defines the $d$-dimensional real Grothendieck constant~\cite{Krivine1979,BrietBuhrmanToner2011}:
+\begin{equation}
+\label{eq:kgd_def}
+  K_G(d) := \sup_{n_A, n_B \ge 1} \sup_{M \in \R^{n_A \times n_B} \setminus \{0\}}
+  \frac{\max_{\vec{u}_\alpha, \vec{v}_\beta \in B^d} \sum_{\alpha=1}^{n_A}\sum_{\beta=1}^{n_B} M_{\alpha\beta} (\vec{u}_\alpha \cdot \vec{v}_\beta)}
+       {\max_{\sigma \in \{\pm 1\}^{n_A},\, \tau \in \{\pm 1\}^{n_B}} \sum_{\alpha=1}^{n_A}\sum_{\beta=1}^{n_B} M_{\alpha\beta} \sigma_\alpha \tau_\beta}.
+\end{equation}
+It is classical that $K_G(1) = 1$ and $K_G(2) = \sqrt{2}$~\cite{Krivine1979}, whereas $K_G(d)$ remains open for every finite $d \ge 3$ as well as in the infinite-dimensional limit $K_G(\infty) = \lim_{d \to \infty} K_G(d)$, where Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN2013} proved $K_G(\infty) < \pi / (2 \ln(1 + \sqrt{2})) \approx 1.7822$ and recent 2026 works of Heilman, Jones, and Malavolta~\cite{JonesMalavolta2026,Heilman2026,HJM2026a,HJM2026b} and Guo, Fang, and Lu~\cite{GuoFangLu2026} narrowed the asymptotic constants without addressing finite $d \in \{3, 4\}$.
+
+In quantum mechanics, Tsirelson~\cite{Tsirelson1987} and Ac\'{\i}n, Gisin, and Toner~\cite{AcinGisinToner2006} revealed a direct operational equivalence between $K_G(d)$ and Bell nonlocality~\cite{Bell1964,Werner1989,BrunnerReview2014}. Specifically, for the two-qubit Werner state
+\begin{equation}
+\label{eq:werner_state}
+  \rho_v^W = v |\Psi^-\rangle\langle\Psi^-| + \frac{1 - v}{4} I_4, \qquad
+  |\Psi^-\rangle = \frac{|01\rangle - |10\rangle}{\sqrt{2}}, \qquad v \in [0, 1],
+\end{equation}
+projective spin measurements along Bloch unit vectors $\vec{a}, \vec{b} \in S^2$ produce the bilinear singlet correlation $\langle A_{\vec{a}} B_{\vec{b}} \rangle = -v (\vec{a} \cdot \vec{b})$. By duality between the Bell-local polytope and the cut norm in the denominator of~\eqref{eq:kgd_def}, $\rho_v^W$ admits a local-hidden-variable (LHV) model for all projective measurements if and only if $v \le v_c^{\mathrm{proj}}(\rho_v^W) := 1 / K_G(3)$~\cite{AcinGisinToner2006}. Determining $v_c^{\mathrm{proj}}(\rho_v^W) = 1 / K_G(3)$ is Problem~N11 on the IQOQI Open Quantum Problems list~\cite{OQP_N11}. Higher-dimensional constants $K_G(d)$ ($d \ge 4$) likewise determine exact noise thresholds for $S^{d-1}$ Bloch-ball correlations and Hilbert-space dimension witnesses~\cite{BrietBuhrmanToner2011,Divianszky2017,DesignollePRA2026}.
+
+Following Hirsch, Quintino, V\'ertesi, Navascu\'es, and Brunner~\cite{Hirsch2017} ($K_G(3) \le 1.4644$)---while Divi\'anszky, Bene, and V\'ertesi~\cite{Divianszky2017} proved the lower bound $K_G(4) \ge 1.4841$ establishing $K_G(3) < K_G(4)$---Designolle, Iommazzo, Besan\c{c}on, Knebel, Gel\ss{}, and Pokutta~\cite{DesignollePRR2023} applied Frank--Wolfe conditional gradients to a $406$-axis ($812$-vertex) geodesic icosahedron to obtain $v_c^{\mathrm{proj}}(\rho_v^W) \ge 11/16 = 0.6875$, i.e., $K_G(3) \le 16/11 \approx 1.45455$ (reported as $1.4546$). Most recently, Designolle, V\'ertesi, and Pokutta~\cite{DesignollePRA2026} established the tightest certified lower bounds $K_G(3) \ge 1.43670$ ($v_c^{\mathrm{proj}} \le 0.69604$) and $K_G(4) \ge 1.48579$. On the upper-bound side for $d = 4$, however, Krivine's 1979 bound $K_G(4) \le \pi/2 \approx 1.5707963$~\cite{Krivine1979}, derived via unit quaternion multiplication on $S^3 \cong \mathrm{SU}(2)$, has remained the best known rigorous upper bound for forty-seven years.
+
+Two fundamental bottlenecks prevented previous polyhedral LHV constructions~\cite{Hirsch2017,DesignollePRR2023} from breaking below $1.4546$ in $d = 3$ or scaling to $d = 4$:
+\begin{enumerate}
+  \item \textbf{High-dimensional Frank--Wolfe tail drag:} Optimizing unsymmetrized $m \times m$ correlation matrices in $\R^{m^2}$ ($251{,}001$ entries at $m = 501$; $10{,}497{,}600$ entries at $m = 3{,}240$) incurs $O(1/T)$ Frank--Wolfe residuals whose $\ell_1$ or spectral absorption adds $\sim 0.007$--$0.15$ to the certified gauge.
+  \item \textbf{Pentavalent icosahedral congestion vs.\ $S^3$ harmonic saturation:} Standard barycentric projection of an icosahedron crowds vertices near the $12$ five-fold axes (where five equilateral triangles sum to $5 \times 60^\circ = 300^\circ$, leaving a $60^\circ$ angular deficit---$16.67\%$ of $360^\circ$, or a $20\%$ radial stretch to close $360^\circ$), depressing the inscribed ball radius $\eta$, while in $d = 4$ smooth spherical harmonic / Gegenbauer inversion secretly saturates at $\pi/2$.
+\end{enumerate}
+
+In this paper we overcome both obstructions in dimensions $3$ and $4$ simultaneously by uniting \emph{non-crystallographic Coxeter symmetry} ($H_3$ in $\R^3$ and $H_4$ in $\R^4$) with \emph{exact algebraic certification over $\Q(\sqrt{5})$}. Section~\ref{sec:results} states our three main theorems. Section~\ref{sec:coxeter} develops the general signed $(G \times \Z_{AB})$-orbit local-polytope reduction (Proposition~\ref{prop:orbits}), scale-free column-max $\ell_{1,\infty}$ gauge duality (Lemma~\ref{lem:shrinking}), and topological degree-$1$ star-triangulation inradius certification (Proposition~\ref{prop:inradius}). Section~\ref{sec:gegenbauer} proves the exact Jacobi--Anger coincidence $K_G^{\mathrm{SG}}(4) = \pi/2$. Section~\ref{sec:computation} details the rational barycentric warping, frequency progression, uncapped homotopy BPCG and Dantzig--Wolfe column generation, and standalone zero-float / Lean~4 verification.
+
+\section{Summary of Main Theorems}
+\label{sec:results}
+
+\begin{theorem}[Improved Upper Bound on $K_G(3)$ and Werner Bell Locality]
+\label{thm:kg3}
+The three-dimensional real Grothendieck constant $K_G(3)$ and the projective Bell-locality threshold $v_c^{\mathrm{proj}}(\rho_v^W) = 1 / K_G(3)$ of the two-qubit Werner state~\eqref{eq:werner_state} satisfy
+\begin{equation}
+\label{eq:kg3_bound}
+  K_G(3) \le \frac{-a_3 + b_3 \sqrt{5}}{c_3} \le \frac{2\,903\,444\,863}{2\,000\,000\,000} = 1.4517224315,
+\end{equation}
+where $a_3, b_3, c_3 \in \Z_{>0}$ are explicit positive integers ($c_3 \approx 9.1051 \times 10^{58}$, recorded verbatim in Section~\ref{sec:computation} and exported to our Lean~4 arithmetic supplement), and consequently
+\begin{equation}
+  v_c^{\mathrm{proj}}(\rho_v^W) \ge \frac{2\,000\,000\,000}{2\,903\,444\,863} = 0.6888369142\ldots > \frac{11}{16} = 0.6875.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Breaking Krivine's 1979 Quaternion Barrier Below $1.54$ for $K_G(4)$]
+\label{thm:kg4}
+The four-dimensional real Grothendieck constant $K_G(4)$ satisfies
+\begin{equation}
+\label{eq:kg4_bound}
+  K_G(4) \le \frac{-a_4 + b_4 \sqrt{5}}{c_4} \le \frac{1\,539\,152\,001}{1\,000\,000\,000} = 1.5391520010 < 1.54 < \frac{25}{16} < \frac{\pi}{2},
+\end{equation}
+where $a_4, b_4, c_4 \in \Z_{>0}$ are explicit positive integers ($c_4 \approx 2.2083 \times 10^{62}$) and $25/16 = 1.5625$ serves as an elementary rational bridge certifying strict separation from Krivine's standing analytical bound $\pi/2$ without floating-point approximations. Equivalently, isotropic two-party correlations $\langle A_{\vec{u}} B_{\vec{v}} \rangle = -v (\vec{u} \cdot \vec{v})$ for unit vectors $\vec{u}, \vec{v} \in S^3 \subset \R^4$ admit an explicit LHV model for all $v \le \frac{1\,000\,000\,000}{1\,539\,152\,001} \approx 0.6497084104$ (strictly exceeding $2/\pi \approx 0.6366197724$ by $+0.0130886381$).
+\end{theorem}
+
+\begin{theorem}[Exact Spherical Sonine--Gegenbauer--Bessel Coincidence at $d = 4$]
+\label{thm:gegenbauer}
+For each integer $d \ge 3$ with $\alpha = (d-2)/2$, let $v_{\mathrm{SG}}(d) \in (0, 1)$ denote the unique root of the Schoenberg--Gegenbauer--Krivine series
+\begin{equation}
+\label{eq:phi_d}
+  \Phi_d(v) := \sum_{\substack{\ell = 1 \\ \ell\text{ odd}}}^{\infty}
+  2^\alpha \Gamma(\alpha) (\ell + \alpha) \binom{\ell + d - 3}{\ell}
+  \frac{|J_{\ell + \alpha}(\pi v / 2)|}{(\pi v / 2)^\alpha} = 1,
+\end{equation}
+giving the analytical spherical-inversion upper bound $K_G(d) \le K_G^{\mathrm{SG}}(d) := 1 / v_{\mathrm{SG}}(d)$. Then at $d = 4$ ($\alpha = 1$), $\Phi_4(2/\pi) = \sum_{k=1}^\infty 8k^2 J_{2k}(1) = 1$ holds identically, so
+\begin{equation}
+  v_{\mathrm{SG}}(4) = \frac{2}{\pi} \qquad\text{and}\qquad K_G^{\mathrm{SG}}(4) = \frac{\pi}{2}.
+\end{equation}
+\end{theorem}
+
+Table~\ref{tab:summary} places Theorems~\ref{thm:kg3}--\ref{thm:gegenbauer} alongside the best previously certified bounds in the literature.
+
+\begin{table}[htbp]
+\centering
+\caption{Certified bounds on finite-dimensional real Grothendieck constants $K_G(d)$ ($d = 3, 4$), spherical Sonine--Gegenbauer thresholds $K_G^{\mathrm{SG}}(d)$, and projective visibility thresholds $v_c^{\mathrm{proj}} = 1 / K_G(d)$. Column~2 always records the best known lower bound and Column~3 always records the best known upper bound.}
+\label{tab:summary}
+\vspace{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Quantity & Best Known Lower & Best Known Upper & Prior Bound Improved & Symmetry / Certificate \\
+\midrule
+$K_G(3)$ & $1.43670$~\cite{DesignollePRA2026} & $\mathbf{1.4517224315}$ (this work) & $\le 16/11 \approx 1.45455$~\cite{DesignollePRR2023} & $H_3 = I_h$, $f=10$, $4{,}398$ atoms \\
+$v_c^{\mathrm{proj}}(\rho_v^W)$ (OQP N11) & $\mathbf{0.6888369142}$ (this work) & $0.69604$~\cite{DesignollePRA2026} & $\ge 11/16 = 0.6875$~\cite{DesignollePRR2023} & Warped $501$-axis icosahedron \\
+$K_G^{\mathrm{SG}}(3)$ & \multicolumn{2}{c}{$1.5162472518\ldots$ ($100$-digit \texttt{mpmath.iv} enclosure)} & $\approx 1.5163$~\cite{BrietBuhrmanToner2011} & Outward-rounded interval \\
+\midrule
+$K_G(4)$ & $1.48579$~\cite{DesignollePRA2026} & $\mathbf{1.5391520010}$ (this work) & $\le \pi/2 \approx 1.57080$~\cite{Krivine1979} & $H_4$, $f=4$, $967$ basic atoms \\
+$v_c^{\mathrm{proj}}(S^3)$ & $\mathbf{0.6497084104}$ (this work) & $0.67304$~\cite{DesignollePRA2026} & $\ge 2/\pi \approx 0.63662$~\cite{Krivine1979} & $3{,}240$-axis $600$-cell \\
+$K_G^{\mathrm{SG}}(4)$ & \multicolumn{2}{c}{$\boldsymbol{\pi/2}$ (exact identity, this work)} & $\le \pi/2$~\cite{Krivine1979} & Jacobi--Anger identity \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Coxeter Orbit Reduction and Exact Star-Triangulation Certification}
+\label{sec:coxeter}
+
+\subsection{Scale-Free Two-Sided Polyhedral Reduction and $\ell_{1,\infty}$ Gauge Bound}
+
+A subtle obstacle in certifying polyhedral Bell-locality bounds over an exact algebraic number field $F \subset \R$ (here $F = \Q(\sqrt{5})$) is that normalizing subdivided polyhedral vertices by $1 / \|\vec{p}_i\|_2$ introduces nested square roots outside $F$. Our first lemma shows that exact unit normalization---and even containment of the polytope $P = \conv\{\pm \vec{q}_1, \dots, \pm \vec{q}_m\}$ inside $B^d$---is completely unnecessary: any finite family of arbitrary nonzero vectors $\{\vec{q}_1, \dots, \vec{q}_m\} \subset F^d$ yields an exact algebraic bound on $K_G(d)$ provided the exact Gram matrix $G_{ij} = \vec{q}_i \cdot \vec{q}_j$ and the inscribed radius $\eta$ of $P$ are evaluated on the \emph{same} unnormalized vectors $\vec{q}_i \in F^d$.
+
+\begin{lemma}[Scale-Free Star-Shrinking and $\ell_{1,\infty}$ Residual Certificate]
+\label{lem:shrinking}
+Let $\vec{q}_1, \dots, \vec{q}_m \in \R^d$ be arbitrary nonzero vectors such that $\eta B^d \subseteq \conv\{\pm \vec{q}_1, \dots, \pm \vec{q}_m\}$ for some $\eta > 0$ (without assuming $\|\vec{q}_i\|_2 \le 1$), and let $G_{ij} := \vec{q}_i \cdot \vec{q}_j$ ($1 \le i, j \le m$). Define the bipartite cut polytope
+\[
+  \cL_m := \conv\bigl\{ \sigma \tau^{\mathsf{T}} \in \R^{m \times m} : \sigma, \tau \in \{\pm 1\}^m \bigr\}.
+\]
+If there exist non-negative weights $w_1, \dots, w_K \ge 0$ and matrices $A^{(1)}, \dots, A^{(K)} \in \cL_m$ such that $X := \sum_{k=1}^K w_k A^{(k)}$ leaves residual $R := G - X$, then
+\begin{equation}
+\label{eq:k0_linf}
+  K_G(d) \le \frac{1}{\eta^2} \left( \sum_{k=1}^K w_k + \sum_{j=1}^m \max_{1 \le i \le m} |R_{ij}| \right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $M \in \R^{n_A \times n_B}$ satisfy $\max_{s \in \{\pm 1\}^{n_A}, t \in \{\pm 1\}^{n_B}} \sum_{\alpha,\beta} M_{\alpha\beta} s_\alpha t_\beta \le 1$, and let $\vec{u}_\alpha, \vec{v}_\beta \in B^d$. Since $\eta \vec{u}_\alpha, \eta \vec{v}_\beta \in \eta B^d \subseteq \conv\{\pm \vec{q}_1, \dots, \pm \vec{q}_m\}$, cancelling opposite-sign convex weights on $+\vec{q}_i$ and $-\vec{q}_i$ yields weights $p_{\alpha,i}, q_{\beta,j} \ge 0$ satisfying $\sum_{i=1}^m p_{\alpha,i} \le 1$ and $\sum_{j=1}^m q_{\beta,j} \le 1$ together with signs $\xi_{\alpha,i}, \zeta_{\beta,j} \in \{\pm 1\}$ such that $\eta \vec{u}_\alpha = \sum_{i=1}^m p_{\alpha,i}\xi_{\alpha,i}\vec{q}_i$ and $\eta \vec{v}_\beta = \sum_{j=1}^m q_{\beta,j}\zeta_{\beta,j}\vec{q}_j$. Expanding the inner products on the exact vectors $\vec{q}_i$ gives
+\[
+  \eta^2 \sum_{\alpha=1}^{n_A}\sum_{\beta=1}^{n_B} M_{\alpha\beta}(\vec{u}_\alpha \cdot \vec{v}_\beta)
+  = \sum_{i,j=1}^m \widetilde{M}_{ij} G_{ij}, \qquad
+  \widetilde{M}_{ij} := \sum_{\alpha=1}^{n_A}\sum_{\beta=1}^{n_B} M_{\alpha\beta} p_{\alpha,i}\xi_{\alpha,i} q_{\beta,j}\zeta_{\beta,j}.
+\]
+For any vectors $\tilde{\sigma}, \tilde{\tau} \in [-1, 1]^m$, define $\tilde{s}_\alpha := \sum_{i=1}^m p_{\alpha,i}\xi_{\alpha,i}\tilde{\sigma}_i \in [-1, 1]$ and $\tilde{t}_\beta := \sum_{j=1}^m q_{\beta,j}\zeta_{\beta,j}\tilde{\tau}_j \in [-1, 1]$; bilinear convexity on $[-1, 1]^{n_A} \times [-1, 1]^{n_B}$ yields $\sum_{i,j} \widetilde{M}_{ij} \tilde{\sigma}_i \tilde{\tau}_j = \sum_{\alpha,\beta} M_{\alpha\beta} \tilde{s}_\alpha \tilde{t}_\beta \le 1$. By convexity, $\Tr(\widetilde{M}^{\mathsf{T}} A^{(k)}) \le 1$ for every $A^{(k)} \in \cL_m$. For the residual $R = G - X$, fix any column $j_0 \in \{1, \dots, m\}$ with $c_{j_0} := \max_{1 \le i \le m} |R_{i, j_0}| > 0$, and choose $\tilde{\sigma}_i := R_{i, j_0} / c_{j_0} \in [-1, 1]$ and $\tilde{\tau} := \vec{e}_{j_0} \in [-1, 1]^m$. Then $\sum_{i=1}^m \widetilde{M}_{i, j_0} R_{i, j_0} = c_{j_0} \sum_{i,j} \widetilde{M}_{ij} \tilde{\sigma}_i \tilde{\tau}_j \le c_{j_0}$. Summing over $j_0 = 1, \dots, m$ gives $\sum_{i,j} \widetilde{M}_{ij} G_{ij} \le \sum_{k=1}^K w_k + \sum_{j_0=1}^m c_{j_0}$, proving~\eqref{eq:k0_linf}.
+\end{proof}
+
+\subsection{Signed $(G \times \Z_{AB})$-Orbit Reduction and Orthogonal Self-Annihilation}
+
+Let $G \subset \mathrm{O}(d)$ be a finite orthogonal reflection group that preserves the antipodal set $V = \{\pm \vec{q}_1, \dots, \pm \vec{q}_m\}$: for every $g \in G$ and $i \in \{1, \dots, m\}$, $g \vec{q}_i = s_g(i) \vec{q}_{p_g(i)}$ with $p_g \in S_m$ and $s_g(i) \in \{\pm 1\}$. Let $\Z_{AB} = \{0, 1\}$ act on $\R^{m \times m}$ by matrix transposition $Y \mapsto Y^{\mathsf{T}}$. Together, $G \times \Z_{AB}$ acts isometrically on both $\cL_m$ and the Gram matrix $G_{ij}$: for each $(g, 0)$, mapping $\sigma \mapsto \tilde{\sigma}^{(g,0)}$ with $\tilde{\sigma}^{(g,0)}_{p_g(i)} = s_g(i)\sigma_i$ (and similarly for $\tau$) sends $\sigma \tau^{\mathsf{T}} \in \cL_m$ to $(\sigma\tau^{\mathsf{T}})^{(g,0)} \in \cL_m$ with $(a, b)$-entry $s_g(p_g^{-1}(a)) s_g(p_g^{-1}(b)) \sigma_{p_g^{-1}(a)} \tau_{p_g^{-1}(b)}$, while leaving $G_{ab} = (g \vec{q}_{p_g^{-1}(a)}) \cdot (g \vec{q}_{p_g^{-1}(b)})$ invariant.
+
+\begin{proposition}[Signed Orbit Compression and Self-Annihilation]
+\label{prop:orbits}
+Partition $\{1, \dots, m\}^2$ into transitive orbits under $(i, j) \mapsto (p_g(i), p_g(j))$ and $(i, j) \mapsto (j, i)$. For each orbit $O$ with chosen representative $(i_0, j_0) \in O$:
+\begin{enumerate}
+  \item If there exist two elements of $G \times \Z_{AB}$ mapping $(i_0, j_0)$ to the same pair $(a, b) \in O$ with opposite sign products $+1$ and $-1$, then $G_{ab} = 0$ identically for all $(a, b) \in O$, and the $(G \times \Z_{AB})$-symmetrization $\bar{A}$ of every cut matrix $\sigma \tau^{\mathsf{T}} \in \cL_m$ satisfies $\bar{A}_{ab} = 0$ for all $(a, b) \in O$ (\emph{self-annihilating orbit}).
+  \item Otherwise, every $(a, b) \in O$ inherits a unique well-defined sign $\varepsilon_{ab} \in \{\pm 1\}$ ($\varepsilon_{i_0, j_0} = +1$) such that $G_{ab} = \varepsilon_{ab} G_{i_0, j_0}$, and for every $\sigma, \tau \in \{\pm 1\}^m$, the symmetrized matrix $\bar{A} \in \cL_m$ satisfies
+  \begin{equation}
+  \label{eq:orbit_avg}
+    \bar{A}_{ab} = \frac{\varepsilon_{ab}}{|O|} \sum_{(i', j') \in O} \varepsilon_{i', j'} \sigma_{i'} \tau_{j'}
+    \qquad \forall (a, b) \in O.
+  \end{equation}
+\end{enumerate}
+Consequently, the linear program minimizing $\sum_k w_k$ subject to $\sum_k w_k \bar{A}^{(k)} = G$ in $\R^{m^2}$ reduces without loss of optimality to a $D$-constraint linear program over the $D$ non-annihilating orbits $O_1, \dots, O_D$.
+\end{proposition}
+
+\begin{proof}
+Let $\Gamma = G \times \Z_{AB}$. The map $\chi: \Gamma \to \{\pm 1\}^{m \times m}$ sending $\gamma = (g, \pi)$ to the sign factor multiplying entry $(i, j)$ satisfies the cocycle relation $\chi_{\gamma_1 \gamma_2}(i, j) = \chi_{\gamma_1}(\gamma_2(i, j)) \chi_{\gamma_2}(i, j)$. Restricted to the stabilizer subgroup $\Gamma_{i_0, j_0} = \{\gamma \in \Gamma : \gamma(i_0, j_0) = (i_0, j_0)\}$, $\chi(\cdot; i_0, j_0): \Gamma_{i_0, j_0} \to \{\pm 1\}$ is a group homomorphism. In Case~1, this homomorphism is surjective onto $\{\pm 1\}$, so its kernel has index~$2$ in $\Gamma_{i_0, j_0}$; averaging over cosets of $\Gamma_{i_0, j_0}$ cancels every entry in $O$ to zero in both $G$ and $\bar{A}$. In Case~2, $\Gamma_{i_0, j_0}$ lies in the kernel of $\chi(\cdot; i_0, j_0)$, so every coset mapping $(i_0, j_0) \mapsto (a, b)$ has constant sign $\varepsilon_{ab}$ and equal cardinality $|\Gamma_{i_0, j_0}| = 2|G| / |O|$, yielding~\eqref{eq:orbit_avg}. Since any feasible decomposition $G = \sum_k w_k A^{(k)}$ remains feasible with identical objective $\sum_k w_k$ upon replacing each $A^{(k)}$ by its $\Gamma$-average $\bar{A}^{(k)} \in \cL_m$, reduction to $\R^D$ is exact.
+\end{proof}
+
+Why are $H_3$ ($|H_3| = 120$) and $H_4$ ($|H_4| = 14{,}400$) uniquely effective compared with crystallographic hyperoctahedral groups $B_d$ ($|B_3| = 48$, $|B_4| = 384$)? In $\R^3$, $|H_3 \times \Z_{AB}| = 240$ compresses $501^2 = 251{,}001$ entries at $f = 10$ to $D = 2{,}204$ active orbits ($113.9\times$). In $\R^4$, $H_4$ is the symmetry group of the regular $600$-cell---the largest finite irreducible reflection group in four dimensions, $37.5\times$ larger than $B_4$---so $|H_4 \times \Z_{AB}| = 28{,}800$ compresses $3{,}240^2 = 10{,}497{,}600$ entries on $S^3$ at $f = 4$ down to just $D = 967$ active orbits ($10{,}855.8\times$ compression!), turning a ten-million-row correlation matrix into a compact $967$-row linear program. Moreover, both $H_3$ and $H_4$ have root systems defined purely over $\Q(\sqrt{5})$.
+
+\subsection{Topological Degree-$1$ Star-Triangulation Inradius Certification}
+
+To certify $\eta B^d \subseteq \conv(V)$ over $\Q(\sqrt{5})^d$ with zero floating-point reliance on convex-hull software, one must avoid the standard trap of checking $\vec{h}_f \cdot v \le 1$ for candidate facet normals $\vec{h}_f$, which proves $\conv(V) \subseteq \{x : \vec{h}_f \cdot x \le 1\}$ (the opposite inclusion). Instead, we certify surjectivity of a piecewise-linear radial star triangulation via topological degree.
+
+\begin{proposition}[Algebraic Star-Triangulation Inradius Certificate]
+\label{prop:inradius}
+Let $V \subset \R^d \setminus \{0\}$ ($d \ge 2$) be centrally symmetric ($V = -V$), and let $\cT = \{\Delta_1, \dots, \Delta_L\}$ be a finite list of ordered $d$-tuples $\Delta_f = (v_{f,1}, \dots, v_{f,d}) \in V^d$ satisfying:
+\begin{enumerate}
+  \item \textbf{Closed $(d-1)$-cycle ($\partial \cT = 0$):} Every $(d-2)$-simplex of vertex indices occurs in $\partial \cT = \sum_{f=1}^L \sum_{r=1}^d (-1)^{r-1} (v_{f,1}, \dots, \widehat{v_{f,r}}, \dots, v_{f,d})$ with net integer coefficient~$0$.
+  \item \textbf{Positive radial orientation:} $\det(v_{f,1}, \dots, v_{f,d}) > 0$ for every $f \in \{1, \dots, L\}$.
+  \item \textbf{Unit winding on a regular ray:} There exists $\vec{r} \in \R^d \setminus \{0\}$ such that for one index $f_\star \in \{1, \dots, L\}$, all $d$ determinants $d_{f_\star, r}$ obtained by replacing $v_{f_\star, r}$ with $\vec{r}$ are strictly positive, while for every $f \ne f_\star$, there is an index $r(f) \in \{1, \dots, d\}$ with $d_{f, r(f)} < 0$.
+\end{enumerate}
+For each $f \in \{1, \dots, L\}$, let $\vec{h}_f \in \R^d$ be the unique solution to $\vec{h}_f \cdot v_{f,r} = 1$ ($1 \le r \le d$), and set $\eta^2 := \min_{1 \le f \le L} \|\vec{h}_f\|_2^{-2}$. Then $\eta B^d \subseteq \conv(V)$.
+\end{proposition}
+
+\begin{proof}
+By Condition~2, $0 \notin \conv(v_{f,1}, \dots, v_{f,d})$, and the radial projection $\pi(x) = x / \|x\|_2$ restricts on each geometric $(d-1)$-simplex $|\Delta_f| = \conv(v_{f,1}, \dots, v_{f,d})$ to a smooth orientation-preserving diffeomorphism onto its spherical image. By Condition~1, $\cT$ is a closed $(d-1)$-chain, so $\pi_\#(\cT)$ is a $(d-1)$-cycle in $H_{d-1}(S^{d-1}; \Z) \cong \Z$ of well-defined integer degree $\deg(\pi_\#(\cT))$. Condition~3 implies that the open ray $\{t \vec{r} : t > 0\}$ avoids all $(d-2)$-faces of $\cT$ (if $t\vec{r} = \sum_{r=1}^d \lambda_r v_{f,r}$ with $\lambda_r \ge 0$ and $\sum_r \lambda_r = 1$, Cramer's rule gives $\lambda_r = t \, d_{f,r} / \det(\Delta_f)$, contradicting $d_{f,r(f)} < 0$ for $f \ne f_\star$ and forcing $\lambda_r > 0$ for $f = f_\star$). Thus $\vec{r} / \|\vec{r}\|_2$ is a regular value hit once with sign $+1$, giving $\deg(\pi_\#(\cT)) = 1$. Hence $\pi(|\cT|) = S^{d-1}$: for every unit vector $\vec{u} \in S^{d-1}$, some $f$ and $t > 0$ satisfy $t\vec{u} \in |\Delta_f| \subset \conv(V)$. Dotting with $\vec{h}_f$ gives $t(\vec{h}_f \cdot \vec{u}) = 1$, so $t = (\vec{h}_f \cdot \vec{u})^{-1} \ge \|\vec{h}_f\|_2^{-1} \ge \eta$. Since $0 \in \conv(V)$ (as $V = -V$) and $t\vec{u} \in \conv(V)$ with $t \ge \eta$, convexity gives $\eta\vec{u} \in \conv(V)$ for all $\vec{u} \in S^{d-1}$, hence $\eta B^d \subseteq \conv(V)$.
+\end{proof}
+
+\section{Proof of the Spherical Sonine--Gegenbauer Coincidence at $d = 4$}
+\label{sec:gegenbauer}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gegenbauer}]
+For $d \ge 3$ and $\alpha = (d-2)/2 > 0$, the odd Gegenbauer polynomials $C_\ell^{(\alpha)}(t)$ ($\ell = 1, 3, 5, \dots$) are orthogonal on $[-1, 1]$ against $(1 - t^2)^{\alpha - 1/2}$, satisfy $|C_\ell^{(\alpha)}(t)| \le C_\ell^{(\alpha)}(1) = \binom{\ell + 2\alpha - 1}{\ell}$, and represent inner products of normalized spherical harmonics on $S^{d-1}$ via Schoenberg's addition theorem~\cite{BrietBuhrmanToner2011}. Taking the imaginary part of the Gegenbauer plane-wave expansion~\cite[Eq.~(10.23.9)]{DLMF}, for every $x > 0$ and $t \in [-1, 1]$,
+\begin{equation}
+  \sin(x t) = \sum_{\substack{\ell = 1 \\ \ell\text{ odd}}}^{\infty}
+  (-1)^{(\ell - 1)/2} \, 2^\alpha \Gamma(\alpha) (\ell + \alpha) \frac{J_{\ell + \alpha}(x)}{x^\alpha} C_\ell^{(\alpha)}(t).
+\end{equation}
+Applying Krivine's odd-function inversion~\cite{Krivine1979,BrietBuhrmanToner2011} with $x = \pi v / 2$ yields an isometric embedding realizing correlation $v (\vec{u} \cdot \vec{v})$ on $S^{d-1}$ whenever $\Phi_d(v) \le 1$ in~\eqref{eq:phi_d}.
+
+Now specialize to $d = 4$, where $\alpha = 1$, $\Gamma(1) = 1$, and $\binom{\ell + 1}{\ell} = \ell + 1$. Writing $\ell = 2k - 1$ ($k \ge 1$) so that $\ell + \alpha = 2k$, \eqref{eq:phi_d} becomes
+\begin{equation}
+  \Phi_4(v) = \frac{4}{\pi v} \sum_{k=1}^{\infty} (2k)^2 |J_{2k}(\pi v / 2)|
+            = \sum_{k=1}^{\infty} 8 k^2 \frac{|J_{2k}(x)|}{x}, \qquad x := \frac{\pi v}{2}.
+\end{equation}
+For any $v \in (0, 1]$, we have $x \in (0, \pi/2]$ and hence $(x/2)^2 \le (\pi/4)^2 < 1$. Define
+\[
+  f_k(x) := \frac{J_{2k}(x)}{x} = \frac{1}{2} \sum_{m=0}^{\infty} \frac{(-1)^m}{m! (2k + m)!} \left(\frac{x}{2}\right)^{2k + 2m - 1}.
+\]
+Because consecutive term magnitudes in $f_k(x)$ have ratio $(x/2)^2 / ((m+1)(2k+m+1)) < 1$ for all $k \ge 1$ and $m \ge 0$, the Leibniz alternating-series test implies $f_k(x) > 0$ (hence $|J_{2k}(x)| = J_{2k}(x)$) on all of $(0, \pi/2]$, so $\Phi_4(v) = \sum_{k=1}^\infty 8k^2 f_k(\pi v / 2)$ for all $v \in (0, 1]$.
+
+To evaluate $\Phi_4(2/\pi)$ (where $x = 1$), recall the Jacobi--Anger generating identity~\cite[Eq.~(10.12.2)]{DLMF},
+\[
+  \cos(z \sin\theta) = J_0(z) + 2 \sum_{k=1}^{\infty} J_{2k}(z) \cos(2k\theta),
+\]
+which converges uniformly with all $\theta$-derivatives on $\R$. Setting $h(\theta) := \cos(z \sin\theta)$, two differentiations with respect to $\theta$ yield
+\[
+  h'(\theta) = -z \cos\theta \sin(z \sin\theta), \qquad
+  h''(\theta) = z \sin\theta \sin(z \sin\theta) - z^2 \cos^2\theta \cos(z \sin\theta).
+\]
+Evaluating at $\theta = 0$ gives $h''(0) = -z^2$, while differentiating the right-hand side twice at $\theta = 0$ gives $-2 \sum_{k=1}^\infty (2k)^2 J_{2k}(z)$. Dividing by $-1$ yields the exact identity valid for all $z \in \mathbb{C}$:
+\begin{equation}
+\label{eq:jacobi_anger_sum}
+  2 \sum_{k=1}^{\infty} 4k^2 J_{2k}(z) = z^2.
+\end{equation}
+Setting $z = 1$ in~\eqref{eq:jacobi_anger_sum} gives $\Phi_4(2/\pi) = \sum_{k=1}^\infty 8k^2 J_{2k}(1) = 1$.
+
+Finally, to prove uniqueness of the root in $(0, 1]$, differentiate the entire power series $f_k(x)$ term-by-term:
+\[
+  f_k'(x) = \frac{1}{4} \sum_{m=0}^{\infty} \frac{(-1)^m (2k + 2m - 1)}{m! (2k + m)!} \left(\frac{x}{2}\right)^{2k + 2m - 2}
+          =: \frac{1}{4} \sum_{m=0}^{\infty} (-1)^m a_{k,m}(x).
+\]
+For every $k \ge 1$, $m \ge 0$, and $x \in (0, \pi/2]$, we have $(2k+2m+1)/(2k+2m-1) \le 3$ and $(m+1)(2k+m+1) \ge 3$, so
+\[
+  \frac{a_{k,m+1}(x)}{a_{k,m}(x)}
+  = \frac{2k + 2m + 1}{(2k + 2m - 1)(m + 1)(2k + m + 1)} \left(\frac{x}{2}\right)^2
+  \le \left(\frac{\pi}{4}\right)^2 < 1.
+\]
+Hence the positive sequence $\{a_{k,m}(x)\}_{m \ge 0}$ is strictly decreasing with $\lim_{m \to \infty} a_{k,m}(x) = 0$, so the Leibniz alternating-series test gives $f_k'(x) > \frac{1}{4}(a_{k,0}(x) - a_{k,1}(x)) > 0$ for every $k \ge 1$ and every $x \in (0, \pi/2]$. Consequently each summand $8k^2 f_k(\pi v / 2)$ is strictly increasing on $(0, 1]$, whence $\Phi_4(v)$ is strictly increasing on all of $(0, 1]$ with $\lim_{v \to 0^+} \Phi_4(v) = 0$ and $\Phi_4(2/\pi) = 1$. Therefore $v_{\mathrm{SG}}(4) = 2/\pi$ is the unique root of $\Phi_4(v) = 1$ in $(0, 1]$, and $K_G^{\mathrm{SG}}(4) = \pi/2$.
+\end{proof}
+
+\begin{remark}[Geometric Origin of the Sub-$\pi/2$ Improvement]
+Why does Theorem~\ref{thm:kg4} strictly beat $K_G^{\mathrm{SG}}(4) = \pi/2$? Krivine's harmonic inversion expands the single odd target kernel $g(\vec{u}\cdot\vec{v}) = \sin\bigl(\frac{\pi v}{2}(\vec{u}\cdot\vec{v})\bigr)$ (which Grothendieck's sign-function identity $\frac{2}{\pi}\arcsin(\cdot)$ maps back to $v(\vec{u}\cdot\vec{v})$) into odd spherical harmonics, paying the worst-case $L^\infty$ Gegenbauer envelope $\binom{\ell+1}{\ell} = \ell + 1$ at every odd harmonic simultaneously. By contrast, our $967$ discrete $(H_4 \times \Z_{AB})$-orbit sign strategies combine non-cap multi-band sign inversions aligned with the $600$-cell's icosahedral vertex figures, cancelling high-degree spherical harmonics constructively without triggering positive-definite Schoenberg positivity constraints.
+\end{remark}
+
+\section{Computational Construction and Exact $\Q(\sqrt{5})$ Certification}
+\label{sec:computation}
+
+\subsection{Rational Quadratic Warping on $S^2$, $600$-Cell Subdivisions, and Frequency Scaling}
+
+Let $\varphi = (1 + \sqrt{5})/2 \in \Q(\sqrt{5})$. For $d = 3$, we start from the $12$ exact vertices $(0, \pm 1, \pm \varphi)$, $(\pm 1, \pm \varphi, 0)$, $(\pm \varphi, 0, \pm 1)$ of the regular icosahedron ($20$ triangular faces). Subdividing each face at integer frequency $f$ yields $m = 5 f^2 + 1$ antipodal axes ($10 f^2 + 2$ vertices) and $20 f^2$ triangular facets: $(f = 9, m = 406, 1{,}620\text{ triangles})$ and $(f = 10, m = 501, 2{,}000\text{ triangles})$. Under standard linear barycentric weights $(t_a, t_b, t_c) = (a/f, b/f, c/f)$, spherical projection crowds points around the $12$ pentavalent vertices, limiting the squared inradius to $\eta_{\mathrm{lin}}^2 = 0.99292244$ at $f = 9$~\cite{DesignollePRR2023} and $\eta_{\mathrm{lin}}^2 = 0.99419794$ at $f = 10$. Replacing linear weights by the rational quadratic barycentric warp
+\begin{equation}
+  w(t) = t \left(1 + \gamma t\right), \qquad \gamma = -\frac{22}{100} \in \Q,
+\end{equation}
+pulls interior grid lines radially toward face centers while preserving both exact $H_3 = I_h$ symmetry (since $(a, b, c) \mapsto (w(t_a), w(t_b), w(t_c))$ is symmetric in the three face vertices) and membership in $\Q(\sqrt{5})^3$. Multiplying each symmetric $(a, b, c)$-orbit vector $\vec{p}_{a,b,c} \in \Q(\sqrt{5})^3$ by a canonical rational scalar $s_{\{a,b,c\}} \in 10^{-12}\Z$ yields exact vectors $\vec{q}_i \in \Q(\sqrt{5})^3$ with $\|\vec{q}_i\|_2^2 \in [1 - 1.4 \times 10^{-12}, 1 + 1.4 \times 10^{-12}]$; because Lemma~\ref{lem:shrinking} evaluates both $G_{ij} = \vec{q}_i \cdot \vec{q}_j$ and $\eta^2$ on the same exact unnormalized vectors $\vec{q}_i$, no restriction $\|\vec{q}_i\|_2 \le 1$ is needed. At $f = 10$, warping lifts the exact certified squared inradius to
+\begin{equation}
+  \eta_3^2 = 0.994966731769\ldots > 0.9949667317 \in \Q(\sqrt{5}),
+\end{equation}
+saving $0.000769$ in $1 - \eta^2$ ($1.12 \times 10^{-3}$ in $K_G(3)$) over linear subdivision at $f = 10$ and $0.001182$ over our warped $f = 9$ benchmark ($\eta_3^2 = 0.9937846211$).
+
+For $d = 4$, we construct the $120$ exact vertices of the regular $600$-cell in $\Q(\sqrt{5})^4$ (the $8$ permutations of $(\pm 1, 0, 0, 0)$, the $16$ half-integer vectors $(\pm \frac{1}{2}, \pm \frac{1}{2}, \pm \frac{1}{2}, \pm \frac{1}{2})$, and the $96$ even permutations of $(\pm \frac{\varphi}{2}, \pm \frac{1}{2}, \pm \frac{\varphi - 1}{2}, 0)$, all satisfying $\|\vec{v}\|_2^2 = 1$ identically) and subdivide all $600$ tetrahedral cells at integer frequency $f$: at $f = 3$ this yields $m = 1{,}380$ antipodal axes ($2{,}760$ vertices, $16{,}200$ boundary $3$-simplices, $\eta_4^2 = 0.9763883869$), while at $f = 4$ it produces $m = 3{,}240$ antipodal axes ($6{,}480$ vertices) and $38{,}400$ oriented tetrahedral $3$-simplices. Because $5$ regular $3\mathrm{D}$ tetrahedra meet around each edge of the $600$-cell with dihedral angle $\arccos(1/3) \approx 70.5288^\circ$---summing to $5\arccos(1/3) \approx 352.6439^\circ$ and leaving an angular deficit of only $7.3561^\circ$ ($2.04\%$ of $360^\circ$, or a $2.09\%$ stretch, contrasted with the $60^\circ$ deficit / $16.67\%$ of $360^\circ$ / $20\%$ stretch around each pentavalent vertex of the $3\mathrm{D}$ icosahedron)---the unwarped subdivision ($\gamma = 0$) with $10^{-12}\Z$ orbit-invariant rationalization ($\|\vec{q}_i\|_2^2 \in [1, 1 + 3.3 \times 10^{-12}]$) achieves exact certified squared inradius $\eta_4^2 = 0.986623282162\ldots > 0.9866232821 \in \Q(\sqrt{5})$. Table~\ref{tab:progression} summarizes the monotonic progression across frequencies in both dimensions.
+
+\begin{table}[htbp]
+\centering
+\caption{Monotonic scaling of exact $\Q(\sqrt{5})$ Coxeter certificates across subdivision frequencies $f$ in dimensions $d = 3$ ($H_3$, $\gamma = -22/100$) and $d = 4$ ($H_4$, $\gamma = 0$). Displayed $\eta^2$ and $v_c^{\mathrm{proj}}$ values are truncated strictly downward to $10$ decimals.}
+\label{tab:progression}
+\vspace{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Group & $f$ & $m$ & Simplices & $D$ & Comp. & $\eta^2$ (LB) & $K$ & $K_G(d)$ Upper Bound & $v_c^{\mathrm{proj}}$ Lower Bound \\
+\midrule
+$H_3$ & $9$ & $406$ & $1{,}620$ & $1{,}469$ & $112.2\times$ & $0.9937846211$ & $1{,}470$ & $1.4532938656$ & $0.6880920808$ \\
+$H_3$ & $\mathbf{10}$ & $\mathbf{501}$ & $\mathbf{2{,}000}$ & $\mathbf{2{,}204}$ & $\mathbf{113.9\times}$ & $\mathbf{0.9949667317}$ & $\mathbf{4{,}398}$ & $\mathbf{1.4517224315}$ & $\mathbf{0.6888369142}$ \\
+\midrule
+$H_4$ & $3$ & $1{,}380$ & $16{,}200$ & $219$ & $8{,}695.9\times$ & $0.9763883869$ & $219$ & $1.5544428108$ & $0.6433173308$ \\
+$H_4$ & $\mathbf{4}$ & $\mathbf{3{,}240}$ & $\mathbf{38{,}400}$ & $\mathbf{967}$ & $\mathbf{10{,}855.8\times}$ & $\mathbf{0.9866232821}$ & $\mathbf{967}$ & $\mathbf{1.5391520010}$ & $\mathbf{0.6497084104}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Uncapped Homotopy BPCG, 4-Tier Pricing, and Active-Set Dantzig--Wolfe LP Solving}
+
+To construct optimal $(G \times \Z_{AB})$-invariant local models at scale, we implemented a $24$-thread C++20 OpenMP orbit builder and Blended Pairwise Conditional Gradient (Orbit-BPCG) engine coupled to a $4$-tier Max-2-XOR pricing oracle over $\{\pm 1\}^m \times \{\pm 1\}^m$ (combining spherical cap/band initializations, active-atom mutations, top-singular-vector spectral rounding, and randomized alternating maximization with SIMD float32 acceleration) and uncapped self-stabilizing homotopy. At each outer iteration, the orbit column pool is fed into exact Dantzig--Wolfe master LPs solved via HiGHS~1.12 active-set revised dual simplex (\texttt{highs-ds}) and crossover-free analytic-center interior-point barriers (\texttt{highs-ipm}).
+
+For $d = 3$ ($f = 10$, $D = 2{,}204$), analytic-center Dantzig--Wolfe column generation converges to dual pricing ratio $1.003788$ (within $0.38\%$ of the exact polytope optimum), yielding $K = 4{,}398$ active sign strategies with $K_0 = 1.4444155230$. For $d = 4$ ($f = 4$, $D = 967$), active-set revised dual simplex purification produces an exact basic vertex representation of $K = 967$ strategies ($K = D$) with $K_0 = 1.5185631989$. Upgrading vertex rationalization from $10^{-9}\Z$ to $10^{-12}\Z$ simultaneously cuts the exact $\Q(\sqrt{5})$ column-max residual $\varepsilon_{1,\infty}$ by more than fifty-fold compared with our earlier $f = 9$ and $f = 3$ certificates.
+
+\subsection{Primary Zero-Float Verification over $\Q(\sqrt{5})$ and Lean~4 Arithmetic Supplement}
+
+Rounding each LP weight $w_k$ to an exact rational in $10^{-12}\Z_{\ge 0}$ yields exact algebraic values $K_0, \eta^2 \in \Q(\sqrt{5})$:
+\begin{itemize}
+  \item \textbf{Dimension $d = 3$ ($H_3$, $f = 10$, $m = 501$, $D = 2{,}204$, $K = 4{,}398$):} $\sum_k w_k^{\mathrm{rat}} = \frac{1\,444\,415\,515\,714}{1\,000\,000\,000\,000}$, exact $\ell_{1,\infty}$ residual $\varepsilon_{1,\infty} \approx 7.325 \times 10^{-9}$ in $\Q(\sqrt{5})$, and exact ratio $K_0 / \eta_3^2 = (-a_3 + b_3 \sqrt{5}) / c_3$ with
+  \begin{align*}
+    a_3 &= 713\,280\,280\,415\,284\,054\,735\,538\,777\,632\,298\,971\,999\,251\,604\,256\,031\,035\,901\,142\,195, \\
+    b_3 &= 319\,047\,751\,749\,247\,229\,251\,387\,014\,071\,031\,396\,755\,264\,199\,899\,992\,995\,862\,933\,555, \\
+    c_3 &= 91\,050\,852\,179\,601\,424\,182\,803\,171\,087\,008\,572\,846\,520\,794\,850\,769\,986\,463\,076,
+  \end{align*}
+  which satisfies $(-a_3 + b_3\sqrt{5}) / c_3 \le 2\,903\,444\,863 / 2\,000\,000\,000 = 1.4517224315$ by pure integer comparison $(2\,903\,444\,863 \, c_3 + 2\,000\,000\,000 \, a_3)^2 \ge 5 (2\,000\,000\,000 \, b_3)^2$, proving Theorem~\ref{thm:kg3}.
+  \item \textbf{Dimension $d = 4$ ($H_4$, $f = 4$, $m = 3{,}240$, $D = 967$, $K = 967$):} $\sum_k w_k^{\mathrm{rat}} = \frac{1\,518\,563\,171\,579}{1\,000\,000\,000\,000}$, exact $\ell_{1,\infty}$ residual $\varepsilon_{1,\infty} \approx 2.736 \times 10^{-8}$ in $\Q(\sqrt{5})$, and exact ratio $K_0 / \eta_4^2 = (-a_4 + b_4 \sqrt{5}) / c_4$ with
+  \begin{align*}
+    a_4 &= 12\,327\,606\,998\,373\,476\,252\,906\,432\,249\,498\,145\,215\,292\,821\,117\,951\,120\,979\,805\,124\,692\,435, \\
+    b_4 &= 5\,513\,225\,452\,622\,755\,180\,077\,813\,403\,301\,711\,064\,843\,519\,807\,090\,264\,191\,562\,108\,264\,492, \\
+    c_4 &= 220\,828\,724\,413\,366\,128\,770\,084\,973\,683\,498\,967\,947\,176\,868\,839\,778\,803\,906\,998\,882,
+  \end{align*}
+  satisfying $(-a_4 + b_4\sqrt{5}) / c_4 \le 1\,539\,152\,001 / 1\,000\,000\,000 = 1.5391520010 < 1.54 < 25/16$. Using $25/16$ as an elementary rational bridge, since $\sin(x) < x - x^3/6 + x^5/120$ for all $x > 0$ gives $\sin(25/48) < \frac{3\,043\,002\,725}{6\,115\,295\,232} < \frac{1}{2} = \sin(\pi/6)$, we obtain $25/48 < \pi/6$ and hence $25/16 < \pi/2$, proving strict separation from Krivine's standing analytical bound $\pi/2$ in Theorem~\ref{thm:kg4} without transcendental approximations.
+\end{itemize}
+
+Our primary end-to-end proof certificate is the standalone Python verification suite \texttt{verify\_all\_m2.py}, which enforces an abstract-syntax-tree (AST) audit prohibiting all floating-point types and calls inside the algebraic proof verifiers, checking every $H_3$ and $H_4$ reflection, axis non-degeneracy and antipodal distinctness, boundary cancellation $\partial \cT = 0$ across all $2{,}000$ triangles and $38{,}400$ oriented $3$-simplices, orientation determinants, ray winding witnesses, orbit characters, and exact rational residuals in under four minutes on a standard workstation CPU. Complementing this primary verifier, our lightweight offline Lean~4.36.0 arithmetic supplement (\texttt{GrothendieckCoxeterBounds.lean}, \texttt{Init} core only, $20$ theorems, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms) independently kernel-checks the ring and Galois-norm identities of $\Z[\sqrt{5}]$, soundness of the integer positivity predicate \texttt{isNonnegZSqrt5}, exact norms and an adjacent inner product of representative scaled golden $H_3$/$H_4$ root vectors, abstract integer $\ell_{1,\infty}$ duality and star-shrinking ratio lemmas, and the exported $\Z[\sqrt{5}]$ final rational upper-bound slack inequalities \texttt{kg3\_v2\_record\_certificate\_valid} and \texttt{kg4\_v2\_shatters\_1540\_and\_krivine\_pi\_over\_2} for~\eqref{eq:kg3_bound} and~\eqref{eq:kg4_bound}; it does not formalize $K_G(d)$, $S^2/S^3$, full $H_3/H_4$ group actions, simplicial triangulations, or JSON parsing, which are verified end-to-end by \texttt{verify\_all\_m2.py}.
+
+\section{Discussion and Outlook}
+
+Observe that at $f = 10$ ($m = 501$, $d = 3$), the exact $(H_3 \times \Z_{AB})$-reduced local-polytope gauge has converged to $K_0 = 1.44441552$ ($1 / K_0 \approx 0.692322$), meaning that almost all of the remaining gap between our certified upper bound $1.45172243$ and $K_0 = 1.44441552$ arises purely from the finite polyhedral shrinking factor $1 / \eta_3^2 = 1 / 0.994967$, and likewise in $d = 4$ at $f = 4$ ($K_0 = 1.51856320$ vs.\ $K_0 / \eta_4^2 = 1.53915200$, where $1 / \eta_4^2 = 1 / 0.986623$ accounts for the $0.020589$ overhead). Because $4$-tier tensorized Max-2-XOR pricing and analytic-center interior-point Cholesky factorizations on $D \sim 4{,}500$--$8{,}000$ Coxeter orbits map naturally onto GPU tensor cores (provided in our accompanying smoke-tested CUDA/Colab notebook \texttt{colab\_coxeter\_grothendieck\_gpu.ipynb}), scaling the same $\Q(\sqrt{5})$ Coxeter pipeline to frequency $f = 16$--$20$ in $H_3$ ($\eta_3^2 > 0.9980$) and $f = 5$--$6$ in $H_4$ ($\eta_4^2 > 0.9915$) offers a direct path toward $K_G(3) \lesssim 1.447$ and $K_G(4) \lesssim 1.531$, bringing the exact value of $K_G(3)$ and the two-qubit Werner Bell-locality threshold within reach of matching upper and lower polyhedral bounds.
+
+\section*{Acknowledgments and Use of AI-Assisted Tools}
+
+Large language models assisted during this project with exploratory search, verification-script scaffolding, and LaTeX drafting. Every proof, algebraic derivation, numerical claim, and bibliographic citation was checked by the author. All main bounds are verified end-to-end by exact $\Q(\sqrt{5})$ arithmetic in \texttt{verify\_all\_m2.py} (with a syntactic AST zero-float gate and $100$-digit \texttt{mpmath.iv} Bessel enclosures in \texttt{certify\_bessel\_gegenbauer\_iv.py}), accompanied by lightweight zero-axiom arithmetic cross-checks in \texttt{GrothendieckCoxeterBounds.lean}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Grothendieck1953}
+A.~Grothendieck,
+``R\'esum\'e de la th\'eorie m\'etrique des produits tensoriels topologiques,''
+\emph{Bol.\ Soc.\ Mat.\ S\~ao Paulo} \textbf{8}, 1--79 (1953).
+
+\bibitem{Krivine1979}
+J.-L.~Krivine,
+``Constantes de Grothendieck et fonctions de type positif sur les sph\`eres,''
+\emph{Adv.\ Math.} \textbf{31}, 16--30 (1979).
+
+\bibitem{BrietBuhrmanToner2011}
+J.~Bri\"et, H.~Buhrman, and B.~Toner,
+``A Generalized Grothendieck Inequality and Nonlocal Correlations that Require High Entanglement,''
+\emph{Commun.\ Math.\ Phys.} \textbf{305}, 827--843 (2011); arXiv:0901.2009.
+
+\bibitem{BMMN2013}
+M.~Braverman, K.~Makarychev, Y.~Makarychev, and A.~Naor,
+``The Grothendieck constant is strictly smaller than Krivine's bound,''
+\emph{Forum Math.\ Pi} \textbf{1}, e4 (2013).
+
+\bibitem{JonesMalavolta2026}
+C.~Jones and G.~Malavolta,
+``The Grothendieck Constant is Strictly Larger than Davie--Reeds' Bound,''
+arXiv:2603.30039 (2026).
+
+\bibitem{Heilman2026}
+S.~Heilman,
+``An Upper Bound on Grothendieck's Constant,''
+arXiv:2606.00247 (2026).
+
+\bibitem{HJM2026a}
+S.~Heilman, C.~Jones, and G.~Malavolta,
+``Sharper Bounds for the Complex Grothendieck Constant,''
+arXiv:2609.25462 (2026).
+
+\bibitem{HJM2026b}
+S.~Heilman, C.~Jones, and G.~Malavolta,
+``Primal/Dual Method for the Grothendieck Constant,''
+arXiv:2610.10477 (2026).
+
+\bibitem{GuoFangLu2026}
+S.~Guo, E.~X.~Fang, and J.~Lu,
+``An Improved Lower Bound for the Complex Grothendieck Constant,''
+arXiv:2609.07000 (2026).
+
+\bibitem{Tsirelson1987}
+B.~S.~Tsirelson,
+``Quantum analogues of the Bell inequalities. The case of two spatially separated domains,''
+\emph{J.\ Sov.\ Math.} \textbf{36}, 557--570 (1987).
+
+\bibitem{AcinGisinToner2006}
+A.~Ac\'{\i}n, N.~Gisin, and B.~Toner,
+``Grothendieck's constant and local models for noisy entangled quantum states,''
+\emph{Phys.\ Rev.\ A} \textbf{73}, 062105 (2006).
+
+\bibitem{Bell1964}
+J.~S.~Bell,
+``On the Einstein Podolsky Rosen paradox,''
+\emph{Physics Physique Fizika} \textbf{1}, 195--200 (1964).
+
+\bibitem{Werner1989}
+R.~F.~Werner,
+``Quantum states with Einstein-Podolsky-Rosen correlations admitting a hidden-variable model,''
+\emph{Phys.\ Rev.\ A} \textbf{40}, 4277--4281 (1989).
+
+\bibitem{BrunnerReview2014}
+N.~Brunner, D.~Cavalcanti, S.~Pironio, V.~Scarani, and S.~Wehner,
+``Bell nonlocality,''
+\emph{Rev.\ Mod.\ Phys.} \textbf{86}, 419--478 (2014).
+
+\bibitem{OQP_N11}
+IQOQI Vienna Open Quantum Problems,
+Problem~N11: ``Local hidden variable models for Werner states,''
+\url{https://openquantumproblems.com/}.
+
+\bibitem{Hirsch2017}
+F.~Hirsch, M.~T.~Quintino, T.~V\'ertesi, M.~Navascu\'es, and N.~Brunner,
+``Better local hidden variable models for two-qubit Werner states and an upper bound on the Grothendieck constant $K_G(3)$,''
+\emph{Quantum} \textbf{1}, 3 (2017).
+
+\bibitem{Divianszky2017}
+P.~Divi\'anszky, E.~Bene, and T.~V\'ertesi,
+``Qutrit witness from the Grothendieck constant of order four,''
+\emph{Phys.\ Rev.\ A} \textbf{96}, 012113 (2017).
+
+\bibitem{DesignollePRR2023}
+S.~Designolle, G.~Iommazzo, M.~Besan\c{c}on, S.~Knebel, P.~Gel\ss{}, and S.~Pokutta,
+``Improved local models and new Bell inequalities via Frank-Wolfe algorithms,''
+\emph{Phys.\ Rev.\ Research} \textbf{5}, 043059 (2023); arXiv:2302.04721.
+
+\bibitem{DesignollePRA2026}
+S.~Designolle, T.~V\'ertesi, and S.~Pokutta,
+``Better bounds on finite-order Grothendieck constants with applications to Bell nonlocality,''
+\emph{Phys.\ Rev.\ A} \textbf{113}, 022401 (2026); arXiv:2409.03739.
+
+\bibitem{DLMF}
+F.~W.~J.~Olver, A.~B.~Olde Daalhuis, D.~W.~Lozier, B.~I.~Schneider, R.~F.~Boisvert, C.~W.~Clark, B.~R.~Miller, B.~V.~Saunders, H.~S.~Cohl, and M.~A.~McClain, eds.,
+\emph{NIST Digital Library of Mathematical Functions}, Release~1.2, \url{https://dlmf.nist.gov/}.
+
+\end{thebibliography}
+
+\end{document}
