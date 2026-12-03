@@ -1,0 +1,13 @@
+{
+ "toy7": "ACCEPT 861937/500000 (float bound 1.7238713132)",
+ "werner_ok": "ACCEPT (exact bound 3pi/4 = 2.35619449..., claim 2.356195)",
+ "werner_low": "REJECT (claim 2.356194 < 3pi/4)",
+ "t1": "REJECT (claim below float bound 1.72387131)",
+ "t2": "REJECT (Krivine too small)",
+ "t3": "REJECT (weight changed -> bound > claim)",
+ "t4": "REJECT (sign 0)",
+ "t5": "REJECT (cells flipped -> bound > claim)",
+ "t6": "REJECT (ub not decreasing)",
+ "t7": "REJECT (even beta)",
+ "t8": "REJECT (shape mismatch)"
+}

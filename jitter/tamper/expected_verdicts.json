@@ -1,0 +1,14 @@
+{
+ "c61_original": "ACCEPT 362253/250000",
+ "c101_original": "ACCEPT 289327/200000",
+ "t01": "REJECT (claim 1e-9 below the true bound 1.4490104567)",
+ "t02": "REJECT (Krivine constant too small)",
+ "t03": "REJECT (bound 1.44916)",
+ "t04": "REJECT (sign 0)",
+ "t05": "REJECT (bound 1.48850)",
+ "t06": "REJECT (bound 1.44911)",
+ "t07": "REJECT (bands not decreasing)",
+ "t08": "REJECT (bound 1.44907)",
+ "t09": "REJECT (even beta)",
+ "t10": "ACCEPT (claim 1.449011 > true bound)"
+}

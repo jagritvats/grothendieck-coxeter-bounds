@@ -437,9 +437,9 @@ Common-rotation averaging recovers a substantial fraction of the finite-polytope
 
 Because $4$-tier tensorized Max-2-XOR pricing and analytic-center interior-point factorizations on $D \sim 4{,}500$--$8{,}000$ Coxeter orbits map naturally onto GPU tensor cores (provided in our accompanying CUDA/Colab notebook \texttt{colab\_coxeter\_grothendieck\_gpu.ipynb}), scaling the same $\Q(\sqrt{5})$ Coxeter pipeline to frequency $f = 5$--$6$ in $H_4$ ($\eta_4^2 > 0.9915$) and $f = 16$--$20$ in $H_3$ ($\eta_3^2 > 0.9980$) offers a direct route toward $K_G(4) \lesssim 1.527$ and $K_G(3) \lesssim 1.446$.
 
-\section*{Acknowledgments and Use of AI-Assisted Tools}
+\section*{Acknowledgments}
 
-Large language models assisted during this project with exploratory search, verification-script scaffolding, and LaTeX drafting. Every proof, algebraic derivation, numerical claim, and bibliographic citation was checked by the author, and all main bounds are verified end-to-end by exact $\Q(\sqrt{5})$ arithmetic in \texttt{verify\_all\_m2.py}. Companion $100$-digit \texttt{mpmath.iv} enclosures are verified in \texttt{certify\_bessel\_gegenbauer\_iv.py}, and Lean~4 arithmetic cross-checks are verified in \texttt{GrothendieckCoxeterBounds.lean}.
+Claude Opus 5.5 (Anthropic) was used throughout this work: to search for the constructions, to write the proofs, the certificate generators and the verifiers, and to draft the manuscript. The bounds rest on the exact certificates and the independent verifiers in the accompanying repository.
 
 \begin{thebibliography}{99}
 

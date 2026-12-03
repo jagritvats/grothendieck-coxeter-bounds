@@ -1,9 +1,23 @@
 # Upper Bounds on Four- and Three-Dimensional Real Grothendieck Constants via Coxeter Symmetry and Common-Rotation Averaging
 
 **Author:** Jagrit Vats (Independent Researcher, Bengaluru, India · [ORCID 0009-0007-6256-031X](https://orcid.org/0009-0007-6256-031X) · [github.com/jagritvats](https://github.com/jagritvats))  
-**Repository:** [github.com/jagritvats/grothendieck-coxeter-bounds](https://github.com/jagritvats/grothendieck-coxeter-bounds) · **Version:** `1.1.0`
+**Repository:** [github.com/jagritvats/grothendieck-coxeter-bounds](https://github.com/jagritvats/grothendieck-coxeter-bounds) · **Version:** `2.0.0`
 
 This repository contains the self-contained verification artifacts and manuscript accompanying *"Upper Bounds on Four- and Three-Dimensional Real Grothendieck Constants via Coxeter Symmetry and Common-Rotation Averaging."*
+
+---
+
+## New in v2.0.0: band-limited jitter bounds (`jitter/`)
+
+Version 2.0.0 adds a second, independent method: band-limited jitter local models. Each bound is checked by two independently written verifiers on different arithmetic stacks (mpmath/sympy/Fractions and python-flint/Arb).
+
+| Quantity | Certified bound | Previous best |
+| :--- | :--- | :--- |
+| $K_G(3)$ | $\le 1445827/1000000 = 1.445827$ | $1.4546$ published (Designolle et al., PRR 2023); $1.451263576$ posted (ZIB-IOL lemmata, Nov 2026); $1.44705$ reported as unpublished (Porto et al.); $1.449093979$ (v1.1.0 of this work) |
+| Werner visibility $v_c^{\mathrm{proj}} = 1/K_G(3)$ | $\ge 0.691645$ | $0.690086$ (v1.1.0) |
+| $K_G(4)$ | $\le 762907/500000 = 1.525814$ | $1.53345452$ (v1.1.0 of this work); $\pi/2$ (Krivine 1979) |
+
+The statements, proofs, certificates, verifiers and tamper tests are in [`jitter/`](jitter/README.md). The manuscript `paper.tex` still describes the v1.1.0 Coxeter method only; a manuscript for the jitter bounds is in preparation. Neither the theorems nor the code have had external human review.
 
 ---
 
@@ -64,8 +78,9 @@ lean GrothendieckCoxeterBounds.lean
 - `push_v2/` — Self-contained C++20 OpenMP orbit-builder and 4-tier Orbit-BPCG search engines (`bpcg_v2.cpp`, `orb_tools_v2.cpp`)
 - `colab_coxeter_grothendieck_gpu.ipynb` — Accompanying CUDA/Colab GPU accelerator notebook for higher-frequency exploration
 - `.github/workflows/verify.yml` — Automated CI running `python -B -W error verify_all_m2.py` and Lean 4.36.0 kernel + axiom auditing
+- `jitter/` — v2.0.0 band-limited jitter bounds: statements, proofs, certificates, two independent verifiers, tamper tests
 - `CITATION.cff`, `.zenodo.json`, `LICENSE`, `requirements.txt` — Citation, archival, and dependency metadata
 
-## Acknowledgments and Use of AI-Assisted Tools
+## Acknowledgments
 
-Large language models assisted during this project with exploratory search, verification-script scaffolding, and LaTeX drafting. Every proof, algebraic derivation, numerical claim, and bibliographic citation was checked by the author, and all main bounds are verified end-to-end by exact $\mathbb{Q}(\sqrt{5})$ arithmetic in `verify_all_m2.py` (with 100-digit outward-rounded `mpmath.iv` enclosures in `certify_bessel_gegenbauer_iv.py` and Lean 4 arithmetic cross-checks in `GrothendieckCoxeterBounds.lean`).
+Claude Opus 5.5 (Anthropic) was used throughout this work: to search for the constructions, to write the proofs, the certificate generators and the verifiers, and to draft the manuscript. The bounds rest on the exact certificates and the independent verifiers in the accompanying repository.

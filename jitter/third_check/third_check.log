@@ -1,0 +1,17 @@
+### python kg3_jitter_third_check.py ../../out/cert61
+cert61: L=61, 27 strategy pairs, 128x512 cells, 30 roots of q in (0,1)
+   v = 0.691976373570   x = X/I = 0.9973261675   residual sum = 2.091e-09   max |c_l| for even-check skipped (odd strategies)
+   bound W/(X v) = 1.4490104567    claim 362253/250000 = 1.449012   ->  consistent (margin 1.54e-06)
+### python kg3_jitter_third_check.py ../../out/cert101
+cert101: L=101, 37 strategy pairs, 128x512 cells, 50 roots of q in (0,1)
+   v = 0.691975707799   x = X/I = 0.9989659361   residual sum = 5.029e-07   max |c_l| for even-check skipped (odd strategies)
+   bound W/(X v) = 1.4466334771    claim 289327/200000 = 1.446635   ->  consistent (margin 1.52e-06)
+### python kg3_jitter_model_simulation.py ../../out/cert61
+pair 0, a.b = +1.0:  simulated +0.95967 +- 0.00023    predicted +0.95967    difference +0.00001 (0.0 sigma)
+pair 0, a.b = +0.6:  simulated +0.40888 +- 0.00075    predicted +0.40902    difference -0.00014 (0.2 sigma)
+pair 3, a.b = +0.2:  simulated +0.13795 +- 0.00081    predicted +0.13745    difference +0.00050 (0.6 sigma)
+pair 5, a.b = -0.8:  simulated -0.51149 +- 0.00070    predicted -0.51042    difference -0.00108 (1.5 sigma)
+
+real	0m8.514s
+user	0m0.000s
+sys	0m0.015s

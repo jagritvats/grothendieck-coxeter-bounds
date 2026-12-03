@@ -1,7 +1,7 @@
 {
-  "title": "Upper Bounds on Four- and Three-Dimensional Real Grothendieck Constants via Coxeter Symmetry and Common-Rotation Averaging",
+  "title": "Upper Bounds on Three- and Four-Dimensional Real Grothendieck Constants via Coxeter Symmetry, Common-Rotation Averaging and Band-Limited Jitter",
   "upload_type": "software",
-  "description": "Self-contained verification artifacts certifying improved exact algebraic upper bounds on the four- and three-dimensional real Grothendieck constants via non-crystallographic Coxeter symmetry (H_4 and H_3) over Q(sqrt(5)), exact unit-norm transfer, and S^3/S^2 common-rotation averaging: K_G(4) <= 38336363/25000000 = 1.53345452 < 1.54 < 25/16 < pi/2 (v_c^proj(S^3) >= 0.6521223726, 2.38% below Krivine's 1979 bound pi/2 and closing 43.93% of [1.48579, pi/2]; plain star-shrinking gives 1539152001/1000000000 = 1.5391520010) via the frequency-4 subdivision of the regular 600-cell (3,240 axes, 967 active signed orbits, 967 basic strategies), and K_G(3) <= 1449093979/1000000000 = 1.449093979 (two-qubit Werner projective Bell-locality threshold v_c^proj >= 0.6900863674 > 0.69, Problem N11 at openquantumproblems.com/p/N11; plain star-shrinking gives 2903444863/2000000000 = 1.4517224315) via a rationally warped frequency-10 geodesic icosahedron (501 axes, 2,204 active signed orbits, 4,398 strategies). Includes bundled exact Q(sqrt(5)) certificates (kg4_h4_exact_certificate.json, kg3_h3_exact_certificate.json), archived f=3/f=9 certificates (archive_v1/), C++20 OpenMP search engines (push_v2/), the primary end-to-end AST-enforced zero-float Python verification suite (verify_all_m2.py, Gates 0-4), a 100-digit mpmath.iv Sonine-Gegenbauer-Bessel certifier (certify_bessel_gegenbauer_iv.py), a lightweight Lean 4.36.0 arithmetic supplement (GrothendieckCoxeterBounds.lean, 444 lines, 22 theorems, Init core only, no custom axioms, no sorry, no native_decide), an accompanying CUDA/Colab GPU notebook (colab_coxeter_grothendieck_gpu.ipynb), and the LaTeX manuscript (paper.tex).",
+  "description": "Verification artifacts for computer-assisted upper bounds on the real Grothendieck constants K_G(3) and K_G(4). Version 2.0.0 adds band-limited jitter local models (folder jitter/): K_G(3) <= 1445827/1000000 = 1.445827, so two-qubit Werner states are local for projective measurements up to visibility 0.6916; and K_G(4) <= 762907/500000 = 1.525814. Each bound is checked by two independently written verifiers (mpmath/sympy/Fractions and python-flint/Arb), with tamper tests. For comparison: the published K_G(3) bound is 1.4546 (Designolle et al., PRR 2023), a posted bound is 1.451263576 (ZIB-IOL lemmata, Nov 2026), and an unpublished bound of 1.44705 (Porto et al.) has been reported. Version 1.1.0 (Coxeter symmetry H_3/H_4 over Q(sqrt 5) with common-rotation averaging; K_G(3) <= 1.449093979, K_G(4) <= 1.53345452) and its manuscript (paper.tex) are unchanged. No external human review yet. Claude Opus 5.5 (Anthropic) was used throughout this work: to search for the constructions, to write the proofs, the certificate generators and the verifiers, and to draft the manuscript. The bounds rest on the exact certificates and the independent verifiers in the accompanying repository.",
   "creators": [
     {
       "name": "Vats, Jagrit",
@@ -19,9 +19,10 @@
     "common-rotation averaging",
     "linear programming",
     "Lean 4",
-    "formal verification"
+    "formal verification",
+    "band-limited jitter"
   ],
   "license": "mit",
   "access_right": "open",
-  "version": "1.1.0"
+  "version": "2.0.0"
 }
