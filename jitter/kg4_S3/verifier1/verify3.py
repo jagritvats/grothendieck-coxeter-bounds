@@ -56,6 +56,13 @@ def mpf_to_fr(x):          # exact value of a finite binary mpf
     return -v if sign else v
 
 
+def iv_up_to_fr(x):        # exact value of an interval's upper endpoint (no re-rounding)
+    sign, man, exp, bc = x._mpi_[1]
+    if man == 0 and exp != 0: die("non-finite interval endpoint")
+    v = Fr(int(man)) * (Fr(2) ** int(exp))
+    return -v if sign else v
+
+
 def iv_round(x, P):
     """interval x -> (int r, Fraction err) with |r - 2^P x_true| <= err for every x_true in x."""
     a = mpf_to_fr(x.a) * (1 << P); b = mpf_to_fr(x.b) * (1 << P)
@@ -260,7 +267,7 @@ def jitter(beta, L):
         s = iv.sqrt(ivfr(y)) if y > 0 else iv.mpf(0)
         return H1 - s * ivfr(y) * ivfr(hval(y))
     def q_iv(a, b):
-        x = iv.mpf([mpmath.mpf(a.numerator) / a.denominator, mpmath.mpf(b.numerator) / b.denominator]) if a != b else ivfr(a)
+        x = ivfr(a) + (ivfr(b) - ivfr(a)) * iv.mpf([0, 1]) if a != b else ivfr(a)   # outward-rounded hull of [a, b]
         acc = iv.mpf(0)
         for c in reversed(qc): acc = acc * x + ivfr(c)
         return acc
@@ -283,7 +290,7 @@ def jitter(beta, L):
     if prev < 1:
         d = F(Fr(1)) - F(prev); tot += iv.mpf([0, max(abs(d.a), abs(d.b))]); segs += 1
     Iiv = 4 * tot / iv.pi
-    I_up = mpf_to_fr(Iiv.b)
+    I_up = iv_up_to_fr(Iiv)     # outward: exact upper endpoint at iv.prec=1000
     # tight lower enclosure (for reporting only): sum of |F| differences on sign-constant segments
     iv.prec = old
     return qc, X, I_up, len(ivs), segs

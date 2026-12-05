@@ -43,7 +43,7 @@ Avery, *Hyperspherical Harmonics*.]**
 
 **[TRUSTED: Müller, §5.]**
 
-**(H5) Rotation average.** Let R be Haar-distributed on SO(4) and f, g ∈ L^∞(S^3). Then
+**(H5) Rotation average.** Let R be Haar-distributed on SO(4) and f, g ∈ L^∞(S^3) real-valued (as the ±1 strategies are; for complex-valued g put a conjugate on g(Rb)). Then
 
     E_R[f(Ra) g(Rb)] = Σ_l c_l G_l(a·b),     c_l = Σ_m f_lm conj(g_lm),
 
@@ -83,7 +83,7 @@ Set `I = ∫_{−1}^1 |q| w = (4/π)∫_0^1 |q|√(1−t²)` and `κ = (|q|+q)/I
    `Σ_{odd l≤L} (Q_l/I) c_l^k G_l(a·b)`.
 2. **Residual model N.** Set `s_l = Q_l r_l` and `S = Σ_{l≥3} |s_l|`. Let `u_l(a) = Y_l(a)/(l+1)`, a unit
    vector by (H2) (real parts and imaginary parts if a complex basis is used). Then
-   `⟨u_l(a), u_l(b)⟩ = G_l(a·b)`. Form U, V as in PROOF.md §5. Krivine (§6 of PROOF.md, dimension-free)
+   `⟨u_l(a), u_l(b)⟩ = G_l(a·b)`. If S = 0, omit N (it gets probability 0 below). If S > 0, form U, V as in PROOF.md §5: apply sgn(s_l) within each direct-sum block, and negate Bob's final output once. Krivine (§6 of PROOF.md, dimension-free)
    gives correlation `−(1/(S K_R)) Σ s_l G_l(a·b)`.
 3. **Mixture.** With probabilities `I|w_k|/W` and `K_R S/W`, where `W = I Σ|w_k| + K_R S`, the correlation is
    `(Q_1 r_1/W) G_1(a·b) = (X v/W)(a·b)`.

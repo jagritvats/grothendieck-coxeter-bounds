@@ -1,11 +1,21 @@
 # Upper Bounds on Four- and Three-Dimensional Real Grothendieck Constants via Coxeter Symmetry and Common-Rotation Averaging
 
 **Author:** Jagrit Vats (Independent Researcher, Bengaluru, India · [ORCID 0009-0007-6256-031X](https://orcid.org/0009-0007-6256-031X) · [github.com/jagritvats](https://github.com/jagritvats))  
-**Repository:** [github.com/jagritvats/grothendieck-coxeter-bounds](https://github.com/jagritvats/grothendieck-coxeter-bounds) · **Version:** `2.0.0`
+**Repository:** [github.com/jagritvats/grothendieck-coxeter-bounds](https://github.com/jagritvats/grothendieck-coxeter-bounds) · **Version:** `2.0.1`
 
 This repository contains the self-contained verification artifacts and manuscript accompanying *"Upper Bounds on Four- and Three-Dimensional Real Grothendieck Constants via Coxeter Symmetry and Common-Rotation Averaging."*
 
 ---
+
+## v2.0.1 (verifier hardening; no bound or certificate changed)
+
+- `jitter/kg4_S3/verifier1/verify3.py`: the upper bound on the jitter integral I now uses the exact upper endpoint of the 1000-bit interval (it was re-rounded to nearest at 320 bits), and root brackets are enclosed by an outward-rounded hull.
+- `jitter/verifier2/verify2.py`: exact roots at t = 1 are divided out before root isolation, so no interior root can be skipped.
+- `verify2.py` and `kg4_S3/verifier2/verify2s3.py` now exit with status 1 if any certificate is rejected (they previously always exited 0).
+- `jitter/verifier1/verify.py`: signs are validated as exactly +-1 before the integer cast; the int64 overflow guard also covers the sine table.
+- `jitter/kg4_S3/PROOF3.md`: (H5) states real-valued strategies; the residual model is omitted when S = 0, and its sign handling is spelled out.
+
+All shipped certificates are accepted by all four verifiers, and all 46 tamper-suite runs give their expected verdicts.
 
 ## New in v2.0.0: band-limited jitter bounds (`jitter/`)
 

@@ -15,7 +15,7 @@ Mathematics (derived and validated in mathcheck_float.py, selftest_s3.py):
   c_l = sum_m a conj b = sum_{half set} 2 Re(a_m conj b_m)  (Y_{-m} = conj Y_m), and the unimodular part of
   pf1 pf2 cancels in a_m conj b_m.
 
-Usage:  python verify2s3.py CERTDIR [CERTDIR ...]
+Usage:  python verify2s3.py CERTDIR [CERTDIR ...]   (exit code 1 if any certificate is rejected)
 """
 import json, re, sys, time, math
 import numpy as np
@@ -703,9 +703,13 @@ def fmt(res):
 
 
 if __name__ == '__main__':
+    failed = False
     for d in sys.argv[1:]:
         try:
             r = verify(d)
         except Exception as e:
             r = {'cert': d, 'verdict': 'REJECT', 'reason': f'verifier error: {type(e).__name__}: {e}', 'time': 0}
         print(fmt(r), flush=True)
+        if r.get('verdict') != 'ACCEPT':
+            failed = True
+    sys.exit(1 if failed or len(sys.argv) < 2 else 0)

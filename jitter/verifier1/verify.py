@@ -87,7 +87,9 @@ def main(cdir):
     meta = json.load(open(f"{cdir}/certificate.json"))
     data = np.load(f"{cdir}/signs.npz")
     L, nzh, nphi = int(meta["L"]), int(meta["nzh"]), int(meta["nphi"])
-    SA, SB = data["A"].astype(np.int64), data["B"].astype(np.int64)
+    rawA, rawB = data["A"], data["B"]
+    if not (np.all((rawA == 1) | (rawA == -1)) and np.all((rawB == 1) | (rawB == -1))): die("signs must be exactly +-1 (checked before any cast)")
+    SA, SB = rawA.astype(np.int64), rawB.astype(np.int64)
     K = SA.shape[0]
     if SA.shape != (K, nzh, nphi) or SB.shape != SA.shape: die("sign array shape")
     if not (np.all(np.abs(SA) == 1) and np.all(np.abs(SB) == 1)): die("signs must be +-1")
@@ -115,7 +117,7 @@ def main(cdir):
                 c = (iv.sin(m * (j + 1) * D) - iv.sin(m * j * D)) / (2 * iv.pi * m)
                 s = (iv.cos(m * j * D) - iv.cos(m * (j + 1) * D)) / (2 * iv.pi * m)
             Pc[m, j] = iv_to_int_interval(c, SC); Ps[m, j] = iv_to_int_interval(s, SC)
-    if np.abs(Pc).max() * nphi >= 2 ** 62: die("int64 overflow risk (phi)")
+    if max(np.abs(Pc).max(), np.abs(Ps).max()) * nphi >= 2 ** 62: die("int64 overflow risk (phi)")
     print(f"  phi integrals enclosed ({time.time()-T0:.0f}s)", flush=True)
 
     # ---- z-band integrals: Z_lm(i) = N_lm int_{zb[i+1]}^{zb[i]} (1-z^2)^{m/2} P_l^{(m)}(z) dz

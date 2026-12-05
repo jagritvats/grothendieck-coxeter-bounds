@@ -4,7 +4,7 @@ Arithmetic stack: python-flint only (exact fmpq / fmpz / fmpq_poly, Arb balls ar
 No mpmath, no floating point in any quantity that enters the final decision.
 Floating point (numpy) is used only in self-tests and heuristic cross-checks, which are labelled as such.
 
-Usage:  python verify2.py CERTDIR [CERTDIR ...]   (or --selftest)
+Usage:  python verify2.py CERTDIR [CERTDIR ...]   (exit code 1 if any certificate is rejected)
 """
 import json, re, sys, time
 import numpy as np
@@ -280,6 +280,11 @@ def I_enclosure(q):
     while c[k0] == 0:
         k0 += 1
     g = fmpq_poly(c[k0:])
+    one = fmpq_poly([-1, 1])
+    while g.degree() > 0 and g(fmpq(1)) == 0:   # endpoint root t = 1: remove exactly (no interior sign change)
+        g, rem = divmod(g, one)
+        if rem != 0:
+            raise RuntimeError('exact division by (t - 1) failed')
     gz = g.numer()                                   # g = gz / denom, same roots
     if fmpq_poly(gz) / g.denom() != g:
         raise RuntimeError('numerator extraction failed')
@@ -298,9 +303,7 @@ def I_enclosure(q):
         if x.contains(0):
             raise RuntimeError('root ball contains 0 although g(0) != 0; increase precision')
         if x.contains(1):
-            if g(fmpq(1)) == 0:
-                continue          # root exactly at 1: endpoint, no interior sign change
-            raise RuntimeError('root ball straddles 1; increase precision')
+            raise RuntimeError('root ball contains 1 although g(1) != 0; increase precision')
         real_in.append((arb_to_lower_q(x), arb_to_upper_q(x), mult))
     real_in.sort()
     # refine odd-multiplicity roots by exact bisection on g (same sign changes as q on (0,1])
@@ -497,9 +500,13 @@ def fmt(res):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
+    failed = False
     for d in args:
         try:
             r = verify(d)
         except Exception as e:
             r = {'cert': d, 'verdict': 'REJECT', 'reason': f'verifier error: {type(e).__name__}: {e}', 'time': 0}
         print(fmt(r), flush=True)
+        if r.get('verdict') != 'ACCEPT':
+            failed = True
+    sys.exit(1 if failed or not args else 0)
